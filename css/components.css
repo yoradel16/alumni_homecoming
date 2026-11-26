@@ -188,6 +188,32 @@
   cursor: not-allowed;
 }
 
+/* Loading: disabled but not faded, so "Sending" and the spinner stay legible.
+   Set by script with aria-busy="true" alongside [disabled]. */
+.btn[aria-busy="true"] {
+  opacity: 1;
+  cursor: progress;
+}
+
+/* Spinner: a 1em ring with one open segment, in the button's text color.
+   Under reduced motion the global rule in base.css stops the animation, so
+   it shows as a still ring. */
+.btn__spinner {
+  flex-shrink: 0;
+  width: 1em;
+  height: 1em;
+  border: var(--border-hairline) solid currentColor;
+  border-right-color: transparent;
+  border-radius: var(--radius-pill);
+  animation: btn-spin var(--dur-slower) linear infinite;
+}
+
+@keyframes btn-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
 /* --bp-sm */
 @media (min-width: 641px) {
   .btn {
@@ -338,6 +364,8 @@
 
 /* --------------------------------------------------------------------------
    5.6 Announcement card
+   UNUSED since Guest Info (§5.12) replaced Announcements; kept for reuse.
+   .card-grid is still used by the Guest Info section.
    -------------------------------------------------------------------------- */
 .card-grid {
   display: grid;
@@ -410,17 +438,22 @@
   margin-top: var(--space-6);
 }
 
-.card:is(:hover, :focus-within) {
+/* Optional detail line; takes the action's slot when a card has no link */
+.card__meta {
+  margin-top: var(--space-6);
+}
+
+.card:not(.card--static):is(:hover, :focus-within) {
   border-color: var(--color-border-gold);
   box-shadow: var(--shadow-card-hover);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .card:is(:hover, :focus-within) {
+  .card:not(.card--static):is(:hover, :focus-within) {
     transform: translateY(var(--lift-md));
   }
 
-  .card:is(:hover, :focus-within) .card__media > * {
+  .card:not(.card--static):is(:hover, :focus-within) .card__media > * {
     transform: scale(var(--zoom-media));
   }
 }
@@ -444,6 +477,69 @@
 @media (min-width: 981px) {
   .card-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* --------------------------------------------------------------------------
+   5.12 Info card (Guest Info) + inline icons
+   Markup: ul.card-grid > li.info-card > svg.icon + h3.info-card__label
+     + p.value.info-card__value + (p.info-card__detail | a.info-card__action).
+   Static: no hover state; only the optional link reacts.
+   -------------------------------------------------------------------------- */
+/* Outline icon: inline SVG, viewBox 0 0 24 24, strokes only */
+.icon {
+  flex-shrink: 0;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--icon-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.info-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: var(--space-6);
+  background-color: var(--color-surface);
+  border: var(--border-hairline) solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.info-card .icon {
+  margin-bottom: var(--space-4);
+  color: var(--color-primary);
+}
+
+.info-card__label {
+  color: var(--color-primary);
+}
+
+.info-card__value {
+  margin-top: var(--space-2);
+}
+
+.info-card__detail {
+  margin-top: var(--space-3);
+  font-size: var(--fs-md);
+  line-height: var(--lh-relaxed);
+  color: var(--color-text-muted);
+}
+
+/* Block flow, not inline-flex: if the label wraps, the arrow follows the
+   last word instead of floating to the far edge */
+.info-card__action {
+  display: block;
+  margin-top: var(--space-6);
+  line-height: var(--lh-snug);
+}
+
+/* --bp-sm */
+@media (min-width: 641px) {
+  .info-card {
+    padding: var(--space-7);
   }
 }
 

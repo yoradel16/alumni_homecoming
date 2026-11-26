@@ -43,6 +43,7 @@
   const submitButton = form.querySelector('[data-rsvp-submit]');
   const submitLabel = form.querySelector('[data-rsvp-submit-label]');
   const submitArrow = form.querySelector('[data-rsvp-submit-arrow]');
+  const submitSpinner = form.querySelector('[data-rsvp-submit-spinner]');
   const defaultLabel = submitLabel.textContent;
 
   const attendingValue = () => {
@@ -209,8 +210,13 @@
   function setSending(on) {
     sending = on;
     submitButton.disabled = on;
-    submitLabel.textContent = on ? 'Sending…' : defaultLabel;
+    // aria-busy also keeps the button at full opacity (components.css §5.4)
+    if (on) submitButton.setAttribute('aria-busy', 'true');
+    else submitButton.removeAttribute('aria-busy');
+    // The spinner is aria-hidden, so screen readers just hear "Sending"
+    submitLabel.textContent = on ? 'Sending' : defaultLabel;
     submitArrow.hidden = on;
+    submitSpinner.hidden = !on;
   }
 
   function showSubmitError() {
@@ -284,6 +290,9 @@
       console.warn('RSVP failed:', error);
       setSending(false);
       showSubmitError();
+    } finally {
+      // Success and "closed" replace the form, but restore the button anyway
+      if (sending) setSending(false);
     }
   });
 })();

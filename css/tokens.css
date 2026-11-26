@@ -198,6 +198,10 @@
   --field-height: 48px;                  /* inputs and radio pills: touch target */
   --choice-indicator: 16px;              /* ring inside each radio pill */
 
+  /* Icons (design-system §5.12) */
+  --icon-size: 24px;                     /* inline outline icons */
+  --icon-stroke: 1.5;                    /* SVG stroke width at 24px; unitless (viewBox units) */
+
   /* Responsive layout tokens: mobile values here, overridden below.
      Use these (not the raw scale) for page gutters and section rhythm. */
   --gutter: var(--space-5);              /* 20px */

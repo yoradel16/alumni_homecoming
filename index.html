@@ -14,15 +14,6 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/components.css">
 
-  <!-- TEMP: scroll-test placeholders only. Delete this block when the real sections are built. -->
-  <style>
-    .placeholder {
-      display: grid;
-      place-items: center;
-      min-height: 100vh;
-      color: var(--color-text-subtle);
-    }
-  </style>
 </head>
 <body>
 
@@ -37,7 +28,7 @@
         <ul class="site-nav__list" role="list">
           <li><a class="site-nav__link" href="#home">Home</a></li>
           <li><a class="site-nav__link" href="#program">Program</a></li>
-          <li><a class="site-nav__link" href="#announcements">Announcements</a></li>
+          <li><a class="site-nav__link" href="#guest-info">Guest Info</a></li>
         </ul>
       </nav>
 
@@ -57,7 +48,7 @@
     <ul role="list">
       <li class="nav-drawer__item"><a class="nav-drawer__link" href="#home">Home</a></li>
       <li class="nav-drawer__item"><a class="nav-drawer__link" href="#program">Program</a></li>
-      <li class="nav-drawer__item"><a class="nav-drawer__link" href="#announcements">Announcements</a></li>
+      <li class="nav-drawer__item"><a class="nav-drawer__link" href="#guest-info">Guest Info</a></li>
     </ul>
     <a class="btn btn--primary nav-drawer__cta" href="rsvp.html">RSVP <span class="btn__arrow" aria-hidden="true">→</span></a>
   </nav>
@@ -74,7 +65,7 @@
         <p class="eyebrow">60th Anniversary Grand Homecoming</p>
         <p class="hero__preamble">You are cordially invited to</p>
         <h1 class="display hero__title">Alumni <em>Kumustahay</em></h1>
-        <p class="hero__slogan">Then &amp; Now, Still One MNHS</p>
+        <p class="hero__slogan">From To Now, Still One MNHS</p>
         <dl class="event-details hero__details">
           <div class="event-details__item">
             <dt class="micro-label">When</dt>
@@ -114,7 +105,6 @@
       </div>
     </section>
 
-    <!-- TEMP: placeholder sections for scroll testing. Replace section by section. -->
     <!-- ================================================== Program (§5.7) -->
     <section class="section program" id="program" aria-labelledby="program-title">
       <div class="container">
@@ -179,6 +169,7 @@
                     <li>Acknowledgment (Yell per Batch)</li>
                     <li>Election of Officers</li>
                     <li>Oath Taking</li>
+                    <li>Recognition of MNHS School Administrators and Mentors</li>
                   </ul>
                 </div>
               </li>
@@ -223,8 +214,76 @@
         </div>
       </div>
     </section>
-    <section class="section placeholder" id="announcements">
-      <p class="micro-label">Announcements placeholder</p>
+    <!-- ===================================================== Guest Info (§5.5, §5.12) -->
+    <section class="section" id="guest-info" aria-labelledby="guest-info-title">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">For Our Honored Guests</span>
+          <h2 id="guest-info-title">Good to <em>Know</em></h2>
+          <!-- [COPY] intro line: edit freely -->
+          <p class="section-head__intro">Everything you need for a warm and easy homecoming.</p>
+        </div>
+
+        <!-- Icons: inline outline SVGs, styled by .icon (design-system §5.12) -->
+        <ul class="card-grid" role="list">
+          <li class="info-card">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M12 7v5l3 2"/>
+            </svg>
+            <h3 class="micro-label info-card__label">Arrival</h3>
+            <p class="value info-card__value">Two ways to join us</p>
+            <p class="info-card__detail">Join the Holy Mass at <time datetime="2026-12-30T08:30+08:00">8:30 AM</time> at San Isidro Labrador Parish, or meet us at Sua Campus for the Opening Program at <time datetime="2026-12-30T10:00+08:00">10:00 AM</time>.</p>
+          </li>
+          <li class="info-card">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M6 11V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v7"/>
+              <path d="M4 11h16v3H4z"/>
+              <path d="M5 14v7M19 14v7"/>
+            </svg>
+            <h3 class="micro-label info-card__label">Seating</h3>
+            <p class="value info-card__value">Reserved for you</p>
+            <p class="info-card__detail">Front pews at the parish and front-row seats by the stage at Sua Campus are set aside for our honored guests. Our usherettes will guide you to your seat.</p>
+          </li>
+          <li class="info-card">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M5 18H2v-6l2.5-6h15L22 12v6h-3"/>
+              <path d="M9 18h6M2 12h20"/>
+              <circle cx="7" cy="18" r="2"/>
+              <circle cx="17" cy="18" r="2"/>
+            </svg>
+            <h3 class="micro-label info-card__label">Parking</h3>
+            <p class="value info-card__value">At the church and on campus</p>
+            <p class="info-card__detail">Our team will guide you to a spot at the church grounds. At Sua Campus, parking is available behind the first building.</p>
+          </li>
+          <li class="info-card">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <circle cx="6" cy="19" r="2"/>
+              <circle cx="18" cy="5" r="2"/>
+              <path d="M8 19h8.5a3.5 3.5 0 0 0 0-7h-9a3.5 3.5 0 0 1 0-7H16"/>
+            </svg>
+            <h3 class="micro-label info-card__label">Motorcade</h3>
+            <p class="value info-card__value">Church to campus</p>
+            <p class="info-card__detail">After Mass, the motorcade travels from San Isidro Labrador Parish through Mantalongon Proper to Sua Campus.</p>
+          </li>
+          <li class="info-card">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M8 3 3 6l2 4 2-1v12h10V9l2 1 2-4-5-3c0 1.7-1.8 3-4 3S8 4.7 8 3z"/>
+            </svg>
+            <h3 class="micro-label info-card__label">Attire</h3>
+            <p class="value info-card__value">Smart casual</p>
+            <p class="info-card__detail">Come as you are, polished but comfortable, ready to celebrate.</p>
+          </li>
+          <li class="info-card">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M5 4h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V5a1 1 0 0 1 1-1z"/>
+            </svg>
+            <h3 class="micro-label info-card__label">Questions?</h3>
+            <p class="value info-card__value">Ma'am Divine Albos</p>
+            <a class="link-arrow info-card__action" href="https://www.facebook.com/dee.albos" target="_blank" rel="noopener">Message her on Facebook <span class="btn__arrow" aria-hidden="true">→</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+          </li>
+        </ul>
+      </div>
     </section>
   </main>
 
@@ -244,7 +303,7 @@
           <ul class="site-footer__links" role="list">
             <li><a href="#home">Home</a></li>
             <li><a href="#program">Program</a></li>
-            <li><a href="#announcements">Announcements</a></li>
+            <li><a href="#guest-info">Guest Info</a></li>
             <li><a href="rsvp.html">RSVP</a></li>
           </ul>
         </div>

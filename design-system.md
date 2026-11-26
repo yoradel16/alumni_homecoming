@@ -123,7 +123,7 @@ Sizes are listed mobile-first: `<641` / `641–980` / `≥981`. Clamp values sca
 | **Legal / baseline** | Sans 400, UPPERCASE, subtle | 11px | 1.4 `[est.]` | 0.18em | `[read]` |
 
 ### Italic accent usage `[adapted]`
-- **One italic word per heading.** Wrap it in `<em>` and set it in `--color-primary`. Everything else in the heading is upright paper. Examples: "Program of *Activities*", "Latest *Announcements*", "Alumni *Kumustahay*".
+- **One italic word per heading.** Wrap it in `<em>` and set it in `--color-primary`. Everything else in the heading is upright paper. Examples: "Program of *Activities*", "Good to *Know*", "Alumni *Kumustahay*".
 - Italic serif with no gold is also the style for **values**: dates, venue, names, times in the program timeline, and countdown numerals (which are gold).
 - `<em>` inside body copy (sans) is italic in `--color-text`. That is brighter than the surrounding muted text, which is how the inspo emphasizes names. `[read]`
 - Never italicize whole paragraphs or entire headings.
@@ -238,7 +238,7 @@ The inspo is desktop-first (`max-width: 980px` and `max-width: 640px`). We are *
 ### Grid behavior (mobile-first)
 | Pattern | Under 641px | 641–980px | 981px and up | Gap | Src |
 |---|---|---|---|---|---|
-| Card grid (announcements) | 1 column | 2 columns | 3 columns | 24px | `[read]` |
+| Card grid (`.card-grid`: guest info; formerly announcements) | 1 column | 2 columns | 3 columns | 24px | `[read]` |
 | Two-up (text + image) | 1 column, stacked | 1 column, stacked | 2 equal columns, vertically centered | 24 / 28 / 64px | `[read]` |
 | Countdown cells (boxed) | 2 × 2 | 4 across | 4 across | 16 / 24 / 24px | `[adapted]` |
 | Countdown (compact, hero) | 4 across, equal quarters | 4 across, up to 120px each | Same | 0 (hairlines between) | `[adapted]` |
@@ -331,24 +331,35 @@ All buttons are pills (`--radius-pill`) with uppercase sans labels. A trailing "
 
 - **Focus (all interactive elements)** `[adapted]`: `outline: 2px solid var(--color-primary); outline-offset: 3px;` shown only for `:focus-visible`. On gold buttons, use an outline in `--color-text` so it stays visible against the gold fill. The inspo has no visible focus style, so this is our addition.
 - **Disabled** `[read]`: opacity `--opacity-disabled` (.25), `not-allowed` cursor, no hover effects.
+- **Loading** `[adapted]` (used by the RSVP submit button):
+  - The label changes to "Sending" (no ellipsis), followed by a spinner (`span.btn__spinner`) in the button's existing `--space-2` gap. The arrow is hidden.
+  - **Spinner:** pure CSS, no image or library. A 1em ring (matches the label's text height), `--border-hairline` stroke in `currentColor` (`--color-on-primary` on gold), one transparent segment, `--radius-pill`. It turns once every `--dur-slower` (.6s), linear.
+  - **State:** the button is `disabled` with `aria-busy="true"`. `.btn[aria-busy="true"]` keeps it at full opacity with a `progress` cursor, so it doesn't look like the faded disabled state. Hover effects stay off, because they're scoped to `:not(:disabled)`.
+  - **Accessibility:** the spinner is `aria-hidden="true"`, so screen readers just hear "Sending".
+  - **Width:** the submit button is full-width, so the layout doesn't move while loading.
+  - **Reduced motion:** the global reduced-motion rule (base.css) stops the animation, so the spinner shows as a still ring.
+  - **Restore:** on success or error the original label and arrow come back, and `disabled`/`aria-busy` are removed.
 - The inspo's resting gold glow and pulse are optional (§3 motion).
 
 ### 5.5 Section header (eyebrow + heading) `[read]`
 - Eyebrow: gold, 12px (11px under 641px), 0.32em, uppercase, `display: inline-block`.
 - Spacing from eyebrow to h2: 24px (12px under 641px).
-- h2: serif 300 upright paper with **one** gold italic `<em>` word, e.g. "Latest *Announcements*", "Program of *Activities*".
+- h2: serif 300 upright paper with **one** gold italic `<em>` word, e.g. "Good to *Know*", "Program of *Activities*".
 - An optional supporting paragraph follows: body large, muted, max width `--measure`, 24px below the h2 (20px under 641px). `[est.]`
 - Left-aligned by default. Center it only in invitation-like moments (hero, countdown, RSVP intro). `[adapted]`
 - Content starts 24–56px below (see §4).
 
 ### 5.6 Announcement card `[read]`
+> **Unused.** Guest Info (§5.12) replaced the Announcements section (decision 14). The `.card*` CSS stays in `components.css` for reuse; `.card-grid` is still in use.
+
 - **Container:** `--color-surface`, 1px `--color-border`, `--radius-sm`, padding 32px (24px under 641px), `overflow: hidden`, flex column, so the link can pin to the bottom and equal-height cards line up in the grid.
 - **Optional image:** 16:9, bleeding to the card edges (negative margins equal to the padding), with a 1px `--color-border` underneath and 24px below it.
 - **Date:** card-date style (11px, 0.26em, gold, uppercase), 12px above the title. Use a `<time datetime>` element.
 - **Title:** h3 card title (serif 300, 28px, 1.2). Optionally one italic word, but not required for cards.
 - **Description:** body small (14px / 1.7), muted, 12px below the title, grows to fill space.
 - **Action:** a small ghost link with arrow, 24px below.
-- **Hover:** border becomes `--color-border-gold`, `translateY(-3px)`, `--shadow-card-hover`, image `scale(var(--zoom-media))` (1.04) over `--dur-slower`. The hover state applies to the whole card when it's a single link.
+- **Optional detail line** (`.card__meta`): micro label (§2), 24px below the description (`--space-6`), e.g. "Send by: [date]". Because the description grows, it sits at the bottom in the action's slot, so a card without a link still ends cleanly and lines up with its neighbours' links.
+- **Hover:** border becomes `--color-border-gold`, `translateY(-3px)`, `--shadow-card-hover`, image `scale(var(--zoom-media))` (1.04) over `--dur-slower`. The hover state applies to the whole card when it's a single link. Cards without a link (`.card--static`) have no hover state.
 - **Grid:** see §4 (1 → 2 → 3 columns, 24px gap).
 
 ### 5.7 Program timeline `[adapted]`
@@ -398,7 +409,7 @@ The inspo has no schedule. The layout is adapted from an event-program poster (`
 - **Container:** `--color-bg-deep`, 1px top `--color-border`. Padding: 56px top, 24px sides, 24px bottom under 981px; 80px × 64px × 32px from 981px.
 - **Grid:** see §4 (1 → 2 → `2fr 1fr 1fr 1fr`). There is 56px of padding below it, then a hairline.
   - **Brand column:** our logo (max width about 100px), then a 15px / 1.7 subtle blurb (max 360px) 16px below. Example: "MNHS Grand Alumni Homecoming · [EVENT DATE] · [VENUE]".
-  - **Link columns:** footer heading (13px / 600 / 0.32em, paper), 16px below it a list of 15px subtle links with 10px between items. Hover turns paper. Columns: "Explore" (Home, Program, Announcements, RSVP) and "Connect" (social and contact placeholders).
+  - **Link columns:** footer heading (13px / 600 / 0.32em, paper), 16px below it a list of 15px subtle links with 10px between items. Hover turns paper. Columns: "Explore" (Home, Program, Guest Info, RSVP) and "Connect" (social and contact placeholders).
 - **Baseline row:** 28px above, legal style (11px, 0.18em, uppercase, `--color-text-subtle`, which is lifted from the inspo's failing .35). © line on the left, small links on the right. Stacked and centered with a 12px gap under 981px.
 - **Same footer on both pages.** On `rsvp.html` the links point to `index.html#…` and the RSVP link carries `aria-current="page"` (paper color).
 - **As built** (snapped to tokens, decision 8): side padding uses `--gutter`; link gap `--space-3` (inspo 10px); grid gap `--space-6` until 981px (inspo 28px at tablet); baseline `--space-7` above (inspo 28px); logo width `--space-13` (96px). From 641px the brand spans both columns; from 981px the two link columns sit in the last two of the four tracks. Column headings are `h2.site-footer__heading`. Connect links are `[PLACEHOLDER]`s.
@@ -418,7 +429,7 @@ The inspo has no forms. Fields follow the ink-and-hairline look: a dark well on 
 | Focus | Border becomes `--color-primary`, plus the standard gold `:focus-visible` ring. |
 | Invalid | `aria-invalid="true"` → border `--color-error`. Error text below: 13px (`--fs-sm-plus`), `--color-error`, `--space-2` gap. |
 | Form alert | `.form__alert` (`role="alert"`) above the submit button: 14px, `--color-error` text and 1px border, `--radius-sm`, centered. For request failures, not field errors. |
-| Submit | Full-width primary button (`.form__submit`). While sending: disabled, label "Sending…", arrow hidden. |
+| Submit | Full-width primary button (`.form__submit`). While sending: the loading state (§5.4): label "Sending" + spinner, arrow hidden, `disabled` + `aria-busy="true"`. |
 
 **Behavior (js/rsvp.js):**
 - The form has `novalidate`; validation runs on submit. Each invalid field gets `aria-invalid` and its error id added to `aria-describedby` (after any hint id), and focus moves to the first invalid field. Fields that have shown an error re-check themselves as they change, so errors clear as soon as they're fixed.
@@ -454,6 +465,28 @@ Pill-shaped choices for a short, either/or question (e.g. "Joyfully accepts" / "
 - **Constants** (top of `js/rsvp.js`): `RSVP_ENDPOINT` (Apps Script web app URL) and `RSVP_DEADLINE` (`2026-12-20T23:59:59+08:00`). The deadline is checked against the visitor's clock on every page load and again on submit.
 - **Request:** `fetch` POST with a `URLSearchParams` body and no custom headers (a "simple" request, so no CORS preflight). Fields: `fullName`, `attending` (Yes/No), `companions`, `website`. Expects `{ ok: true }` or `{ ok: false, error }`; anything else, a network failure, or non-JSON shows the form alert and keeps the form filled in. A filled honeypot shows the normal thank-you and sends nothing.
 
+### 5.12 Info card (Guest Info) `[adapted]`
+Practical notes for special guests and guests of honor. Section `#guest-info`, nav label "Guest Info".
+
+**Structure:** `section.section#guest-info` > `.container` > `.section-head` (eyebrow "For Our Honored Guests", h2 "Good to *Know*", `.section-head__intro` marked `<!-- [COPY] -->`) + `ul.card-grid` > `li.info-card` × 6.
+
+**Card:** `li.info-card` > `svg.icon` + `h3.micro-label.info-card__label` + `p.value.info-card__value` + optional `p.info-card__detail` or `a.link-arrow.info-card__action`.
+- Container: `--color-surface`, 1px `--color-border`, `--radius-sm`, padding 24px (32px from 641px), flex column, content top-aligned. No dates, images or hover state; the cards aren't links.
+- Icon: §5.12 icon style, gold, `--space-4` (16px) above the label.
+- Label: micro label (§2) in `--color-primary`. It's the card's `h3`.
+- Value: `.value` (serif italic 22 / 26 / 28px), `--space-2` (8px) below the label.
+- Detail: 14px / 1.7, muted, `--space-3` (12px) below the value. Optional.
+- Action: optional text arrow link (§5.4), `--space-6` (24px) below the value. It uses block flow, so a wrapped label keeps its arrow after the last word. External links open in a new tab with `rel="noopener"` and a visually hidden "(opens in a new tab)".
+- Grid: `.card-grid` (1 → 2 → 3 columns, 24px gap). Cards in a row stretch to equal heights. Six cards fill every row at every breakpoint.
+
+**Icon style** `[adapted]` (use for every future icon)
+- Inline SVG written in the HTML, `viewBox="0 0 24 24"`, class `.icon`. No icon library, icon font or CDN.
+- Outline only: `fill: none`, `stroke: currentColor`, `stroke-width: var(--icon-stroke)` (1.5), round caps and joins. All of this lives in `.icon`, so paths carry no style attributes.
+- Size `--icon-size` (24px). Color comes from the parent (`--color-primary` in info cards).
+- Drawn simply, in a Lucide-like style: few strokes, no detail lines or fills. Shapes should fill most of the 24px box (about 18–20 units) so icons look the same optical size.
+- Decorative: `aria-hidden="true"` and `focusable="false"`. A visible label always says what the icon means.
+- Current set: clock, chair, car, route, shirt, message bubble.
+
 ---
 
 ## 6. Decisions
@@ -468,7 +501,8 @@ Pill-shaped choices for a short, either/or question (e.g. "Joyfully accepts" / "
 7. **Inter italic 400** is loaded, so `<em>` in body text renders as true italic.
 8. **Snapped to the token scale.** Where the inspo's raw values fell between tokens, we use the nearest existing token: value text 28px on desktop, card padding 24px on mobile, and the button and gap sizes in §5.4–5.7. The specs above already reflect this.
 9. **Countdown "ended" line.** It uses `--fs-countdown-compact` instead of a separate 40px size, so it takes up the same height as the numerals it replaces. Tracking: `--ls-countdown-ended` (0.08em).
-10. **Countdown lives in the hero.** There is no separate countdown section. Homepage order: Hero (with countdown) → Program → Announcements → Footer.
+10. **Countdown lives in the hero.** There is no separate countdown section. Homepage order: Hero (with countdown) → Program → Guest Info → Footer.
 11. **Hero legibility.** Center scrim at .70 with an `80% 70%` ellipse, `--shadow-text` on the whole hero stack, and muted (not subtle) small labels and slogan. Measured median contrast is at least 4.8:1 for every small line at 1440×900, 1366×768 and 390px.
 12. **Program timeline replaces the panel.** The old program panel (one surface card per day) is retired. §5.7 is now a two-column aside + timeline with a date lockup. Section `#program`, nav label "Program". New tokens: `--rule-accent-w`, `--rule-accent-h`, `--timeline-dot`, `--timeline-dot-ring`, `--fs-date-lockup`, `--lockup-slash-h`, `--lockup-slash-angle`, `--program-sticky-top`, `--bp-tall`.
 13. **RSVP page and forms.** Built `rsvp.html` (§5.11) with form fields (§5.9) and radio pills (§5.10), plus the footer (§5.8) on both pages. The current-page RSVP pill is outlined gold (§5.1). New tokens: `--color-error`, `--color-primary-tint`, `--panel-max`, `--field-height`, `--choice-indicator`.
+14. **Guest Info replaces Announcements.** The homepage audience is special guests and guests of honor, so `#announcements` became `#guest-info` (nav "Guest Info") with six info cards (§5.12). The announcement card (§5.6) is kept but unused. New tokens: `--icon-size` (24px), `--icon-stroke` (1.5).

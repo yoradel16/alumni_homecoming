@@ -26,7 +26,7 @@ Each section has an `id` so the navbar can link to it with anchor links.
    - Compact countdown: Days / Hrs / Min / Sec to the event, in vanilla JS. The target date is one clearly labeled constant (`EVENT_DATE` in `js/main.js`).
    - Primary button: "RSVP →" (links to `rsvp.html`)
 2. **Program** (`#program`): "Program of *Activities*", the event schedule as a timeline (design-system.md §5.7)
-3. **Announcements** (`#announcements`)
+3. **Guest Info** (`#guest-info`): "Good to *Know*", six info cards for special guests and guests of honor: arrival, seating, parking, motorcade, attire, questions (design-system.md §5.12). It replaced the old Announcements section.
 4. **Footer**
 
 There is no separate countdown section; it lives in the hero (design-system.md §5.3, decision 10).
@@ -37,9 +37,9 @@ More sections get added one at a time, as I request them.
 - Links:
   - Home → `#home`
   - Program → `#program`
-  - Announcements → `#announcements`
+  - Guest Info → `#guest-info`
   - **RSVP** → `rsvp.html`, styled as a highlighted button (the primary CTA) and visually distinct from the other links
-- On `rsvp.html`, the section links point back to the homepage sections (e.g. `index.html#announcements`).
+- On `rsvp.html`, the section links point back to the homepage sections (e.g. `index.html#guest-info`).
 - Use smooth scrolling for anchor links, respecting `prefers-reduced-motion`. Account for the header height so section headings aren't hidden under a sticky nav (use `scroll-margin-top`).
 - Mobile: a compact header with a simple menu toggle written in vanilla JS. The menu closes after a link is tapped.
 - Use the same header and footer on both pages.
@@ -61,7 +61,7 @@ More sections get added one at a time, as I request them.
 
 ## File structure
 ```
-/index.html          — Home (hero with countdown, program, announcements)
+/index.html          — Home (hero with countdown, program, guest info)
 /rsvp.html           — RSVP page
 /css/tokens.css      — design tokens only
 /css/base.css        — reset, typography, layout primitives

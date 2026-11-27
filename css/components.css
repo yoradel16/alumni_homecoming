@@ -871,6 +871,20 @@
   object-position: center top;
 }
 
+/* Fade in once loaded. The hero's ink background shows until then. Only
+   with JS on (html.js, set inline in <head>; the img's onload adds
+   .is-loaded) and motion allowed: otherwise the image shows as normal. */
+@media (prefers-reduced-motion: no-preference) {
+  .js .hero__media img {
+    opacity: 0;
+    transition: opacity var(--dur-slower) var(--ease-out);
+  }
+
+  .js .hero__media img.is-loaded {
+    opacity: 1;
+  }
+}
+
 .hero::after {
   content: "";
   position: absolute;

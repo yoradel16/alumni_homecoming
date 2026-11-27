@@ -9,7 +9,8 @@
       "*.log",
       "apps-script/**",
       "reference/**",
-      "styleguide.html"
+      "styleguide.html",
+      "assets/images/hero.png"
     ]
   }
 }

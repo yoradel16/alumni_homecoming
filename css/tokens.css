@@ -197,6 +197,7 @@
   --panel-max: 560px;                    /* RSVP form panel max width */
   --field-height: 48px;                  /* inputs and radio pills: touch target */
   --choice-indicator: 16px;              /* ring inside each radio pill */
+  --check-stroke: 2px;                   /* checkbox checkmark line (a 1px hairline is too faint at 16px) */
 
   /* Icons (design-system §5.12) */
   --icon-size: 24px;                     /* inline outline icons */

@@ -59,12 +59,13 @@
         <ul class="site-nav__list" role="list">
           <li><a class="site-nav__link" href="#home">Home</a></li>
           <li><a class="site-nav__link" href="#program">Program</a></li>
-          <li><a class="site-nav__link" href="#guest-info">Guest Info</a></li>
+          <li><a class="site-nav__link" href="#honored-guests">Honored Guests</a></li>
         </ul>
       </nav>
 
       <div class="site-header__actions">
-        <a class="btn btn--primary site-header__cta" href="rsvp.html">RSVP</a>
+        <a class="btn btn--ghost site-header__cta site-header__secondary" href="rsvp.html">RSVP</a>
+        <a class="btn btn--primary site-header__cta" href="register.html">Register</a>
         <button class="nav-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav-drawer" data-nav-toggle>
           <span class="nav-toggle__bar" aria-hidden="true"></span>
           <span class="nav-toggle__bar" aria-hidden="true"></span>
@@ -79,9 +80,12 @@
     <ul role="list">
       <li class="nav-drawer__item"><a class="nav-drawer__link" href="#home">Home</a></li>
       <li class="nav-drawer__item"><a class="nav-drawer__link" href="#program">Program</a></li>
-      <li class="nav-drawer__item"><a class="nav-drawer__link" href="#guest-info">Guest Info</a></li>
+      <li class="nav-drawer__item"><a class="nav-drawer__link" href="#honored-guests">Honored Guests</a></li>
     </ul>
-    <a class="btn btn--primary nav-drawer__cta" href="rsvp.html">RSVP <span class="btn__arrow" aria-hidden="true">→</span></a>
+    <div class="nav-drawer__actions">
+      <a class="btn btn--primary nav-drawer__cta" href="register.html">Register <span class="btn__arrow" aria-hidden="true">→</span></a>
+      <a class="btn btn--ghost nav-drawer__cta" href="rsvp.html">RSVP</a>
+    </div>
   </nav>
   <div class="nav-scrim" data-nav-scrim></div>
 
@@ -138,7 +142,9 @@
           </ul>
         </div>
 
-        <a class="btn btn--primary hero__cta" href="rsvp.html">RSVP <span class="btn__arrow" aria-hidden="true">→</span></a>
+        <a class="btn btn--primary hero__cta" href="register.html">Register <span class="btn__arrow" aria-hidden="true">→</span></a>
+
+        <p class="cross-link hero__cross-link">Invited guest? <a href="rsvp.html">RSVP here <span class="btn__arrow" aria-hidden="true">→</span></a></p>
       </div>
     </section>
 
@@ -172,7 +178,7 @@
              
             </dl>
 
-            <a class="btn btn--primary program__cta" href="rsvp.html">RSVP <span class="btn__arrow" aria-hidden="true">→</span></a>
+            <a class="btn btn--primary program__cta" href="register.html">Register <span class="btn__arrow" aria-hidden="true">→</span></a>
           </div>
 
           <!-- Right column: schedule timeline -->
@@ -248,12 +254,12 @@
         </div>
       </div>
     </section>
-    <!-- ===================================================== Guest Info (§5.5, §5.12) -->
-    <section class="section" id="guest-info" aria-labelledby="guest-info-title">
+    <!-- ===================================================== Honored Guests (§5.5, §5.12) -->
+    <section class="section" id="honored-guests" aria-labelledby="honored-guests-title">
       <div class="container">
         <div class="section-head">
-          <span class="eyebrow">For Our Honored Guests</span>
-          <h2 id="guest-info-title">Good to <em>Know</em></h2>
+          <span class="eyebrow">For Our Teachers, Administrators &amp; Special Guests</span>
+          <h2 id="honored-guests-title">Good to <em>Know</em></h2>
           <!-- [COPY] intro line: edit freely -->
           <p class="section-head__intro">Everything you need for a warm and easy homecoming.</p>
         </div>
@@ -337,7 +343,8 @@
           <ul class="site-footer__links" role="list">
             <li><a href="#home">Home</a></li>
             <li><a href="#program">Program</a></li>
-            <li><a href="#guest-info">Guest Info</a></li>
+            <li><a href="#honored-guests">Honored Guests</a></li>
+            <li><a href="register.html">Alumni Registration</a></li>
             <li><a href="rsvp.html">RSVP</a></li>
           </ul>
         </div>

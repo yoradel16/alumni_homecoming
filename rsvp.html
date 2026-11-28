@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RSVP · Alumni Kumustahay · MNHS 60th Anniversary Grand Homecoming</title>
-  <meta name="description" content="Let us know if you'll be joining us on December 30, 2026. Kindly respond by December 20.">
+  <meta name="description" content="Let us know if you'll be joining us on December 30, 2026. Kindly respond by December 30.">
 
   <!-- Share previews (Open Graph + Twitter card): image must be an absolute URL -->
   <meta property="og:type" content="website">
@@ -12,7 +12,7 @@
   <meta property="og:locale" content="en_PH">
   <meta property="og:url" content="https://alumni-homecoming.web.app/rsvp.html">
   <meta property="og:title" content="Kindly Respond · Alumni Kumustahay">
-  <meta property="og:description" content="Let us know if you'll be joining us on December 30, 2026. Kindly respond by December 20.">
+  <meta property="og:description" content="Let us know if you'll be joining us on December 30, 2026. Kindly respond by December 30.">
   <meta property="og:image" content="https://alumni-homecoming.web.app/assets/images/og-image.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
@@ -20,7 +20,7 @@
   <meta property="og:image:alt" content="Alumni Kumustahay, MNHS 60th Anniversary Grand Homecoming">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Kindly Respond · Alumni Kumustahay">
-  <meta name="twitter:description" content="Let us know if you'll be joining us on December 30, 2026. Kindly respond by December 20.">
+  <meta name="twitter:description" content="Let us know if you'll be joining us on December 30, 2026. Kindly respond by December 30.">
   <meta name="twitter:image" content="https://alumni-homecoming.web.app/assets/images/og-image.jpg">
   <meta name="twitter:image:alt" content="Alumni Kumustahay, MNHS 60th Anniversary Grand Homecoming">
 
@@ -48,12 +48,13 @@
         <ul class="site-nav__list" role="list">
           <li><a class="site-nav__link" href="index.html#home">Home</a></li>
           <li><a class="site-nav__link" href="index.html#program">Program</a></li>
-          <li><a class="site-nav__link" href="index.html#guest-info">Guest Info</a></li>
+          <li><a class="site-nav__link" href="index.html#honored-guests">Honored Guests</a></li>
         </ul>
       </nav>
 
       <div class="site-header__actions">
-        <a class="btn btn--primary site-header__cta" href="rsvp.html" aria-current="page">RSVP</a>
+        <a class="btn btn--ghost site-header__cta site-header__secondary" href="rsvp.html" aria-current="page">RSVP</a>
+        <a class="btn btn--primary site-header__cta" href="register.html">Register</a>
         <button class="nav-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav-drawer" data-nav-toggle>
           <span class="nav-toggle__bar" aria-hidden="true"></span>
           <span class="nav-toggle__bar" aria-hidden="true"></span>
@@ -68,25 +69,30 @@
     <ul role="list">
       <li class="nav-drawer__item"><a class="nav-drawer__link" href="index.html#home">Home</a></li>
       <li class="nav-drawer__item"><a class="nav-drawer__link" href="index.html#program">Program</a></li>
-      <li class="nav-drawer__item"><a class="nav-drawer__link" href="index.html#guest-info">Guest Info</a></li>
+      <li class="nav-drawer__item"><a class="nav-drawer__link" href="index.html#honored-guests">Honored Guests</a></li>
     </ul>
-    <a class="btn btn--primary nav-drawer__cta" href="rsvp.html" aria-current="page">RSVP</a>
+    <div class="nav-drawer__actions">
+      <a class="btn btn--primary nav-drawer__cta" href="register.html">Register <span class="btn__arrow" aria-hidden="true">→</span></a>
+      <a class="btn btn--ghost nav-drawer__cta" href="rsvp.html" aria-current="page">RSVP</a>
+    </div>
   </nav>
   <div class="nav-scrim" data-nav-scrim></div>
 
   <main>
     <!-- ================================================== RSVP (§5.11) -->
-    <section class="rsvp" aria-labelledby="rsvp-title">
+    <section class="form-page" aria-labelledby="rsvp-title">
       <div class="container">
         <div class="section-head section-head--center">
           <p class="eyebrow">Alumni Kumustahay · <time datetime="2026-12-30">December 30, 2026</time></p>
           <h1 id="rsvp-title">Kindly <em>Respond</em></h1>
-          <p class="section-head__intro">Please let us know if you’ll be joining us by <time datetime="2026-12-20">December 20, 2026</time>.</p>
+          <p class="section-head__intro">Please let us know if you’ll be joining us by <time datetime="2026-12-30">December 30, 2026</time>.</p>
+          <p class="cross-link section-head__link">Are you an MNHS alumnus or alumna? <a href="register.html">Register here <span class="btn__arrow" aria-hidden="true">→</span></a></p>
         </div>
 
         <!-- js/rsvp.js swaps this panel's contents: form → thank-you, or → closed message after RSVP_DEADLINE -->
-        <div class="rsvp-panel" data-rsvp>
+        <div class="form-panel" data-rsvp>
           <form class="form" novalidate data-rsvp-form>
+            <input type="hidden" name="formType" value="guest">
 
             <div class="field">
               <label class="field__label" for="rsvp-name">Full Name</label>
@@ -156,7 +162,8 @@
           <ul class="site-footer__links" role="list">
             <li><a href="index.html#home">Home</a></li>
             <li><a href="index.html#program">Program</a></li>
-            <li><a href="index.html#guest-info">Guest Info</a></li>
+            <li><a href="index.html#honored-guests">Honored Guests</a></li>
+            <li><a href="register.html">Alumni Registration</a></li>
             <li><a href="rsvp.html" aria-current="page">RSVP</a></li>
           </ul>
         </div>
@@ -177,6 +184,7 @@
   </footer>
 
   <script src="js/main.js" defer></script>
+  <script src="js/config.js" defer></script>
   <script src="js/rsvp.js" defer></script>
 </body>
 </html>

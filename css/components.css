@@ -128,6 +128,11 @@
   margin-inline: auto;
 }
 
+/* Cross-link under an intro (Register ↔ RSVP) */
+.section-head__link {
+  margin-top: var(--space-5);
+}
+
 /* --bp-sm */
 @media (min-width: 641px) {
   .section-head > .eyebrow {
@@ -290,6 +295,36 @@
   color: var(--color-text);
 }
 
+/* Cross-link: a muted sentence whose action is a gold link, e.g.
+   "Invited guest? <a>RSVP here →</a>". Links Register ↔ RSVP.
+   Gold alone isn't enough contrast against muted text (WCAG 1.4.1), so
+   the link is also underlined. */
+.cross-link {
+  font-family: var(--font-sans);
+  font-size: var(--fs-md);
+  line-height: var(--lh-relaxed);
+  color: var(--color-text-muted);
+  text-wrap: balance;
+}
+
+.cross-link a {
+  font-weight: var(--fw-medium);
+  color: var(--color-primary);
+  white-space: nowrap; /* keeps the arrow with its words */
+  text-decoration: underline;
+  text-decoration-color: var(--color-border-gold);
+  text-decoration-thickness: var(--border-hairline);
+  text-underline-offset: var(--space-1);
+  transition:
+    color var(--dur-fast) var(--ease-out),
+    text-decoration-color var(--dur-fast) var(--ease-out);
+}
+
+.cross-link a:is(:hover, [data-preview="hover"]) {
+  color: var(--color-text);
+  text-decoration-color: currentColor;
+}
+
 /* Lifts and arrow slides only when motion is welcome */
 @media (prefers-reduced-motion: no-preference) {
   .btn--primary:not(:disabled, [aria-disabled="true"]):is(:hover, [data-preview="hover"]) {
@@ -297,7 +332,8 @@
   }
 
   .btn:not(:disabled, [aria-disabled="true"]):is(:hover, [data-preview="hover"]) .btn__arrow,
-  .link-arrow:is(:hover, [data-preview="hover"]) .btn__arrow {
+  .link-arrow:is(:hover, [data-preview="hover"]) .btn__arrow,
+  .cross-link a:is(:hover, [data-preview="hover"]) .btn__arrow {
     transform: translateX(var(--arrow-shift));
   }
 }
@@ -364,8 +400,8 @@
 
 /* --------------------------------------------------------------------------
    5.6 Announcement card
-   UNUSED since Guest Info (§5.12) replaced Announcements; kept for reuse.
-   .card-grid is still used by the Guest Info section.
+   UNUSED since Honored Guests (§5.12) replaced Announcements; kept for reuse.
+   .card-grid is still used by the Honored Guests section.
    -------------------------------------------------------------------------- */
 .card-grid {
   display: grid;
@@ -481,7 +517,7 @@
 }
 
 /* --------------------------------------------------------------------------
-   5.12 Info card (Guest Info) + inline icons
+   5.12 Info card (Honored Guests) + inline icons
    Markup: ul.card-grid > li.info-card > svg.icon + h3.info-card__label
      + p.value.info-card__value + (p.info-card__detail | a.info-card__action).
    Static: no hover state; only the optional link reacts.
@@ -980,6 +1016,11 @@
   font-size: var(--fs-sm);
 }
 
+/* "Invited guest? RSVP here →" under the Register button */
+.hero__cross-link {
+  margin-top: var(--space-4);
+}
+
 /* Event details: label/value blocks (When, Where).
    Stacked under 641px with a short hairline between; side by side from
    641px with a full-height vertical hairline. */
@@ -1057,10 +1098,20 @@
   }
 }
 
-/* --bp-md */
+/* --bp-md: on short laptop screens (e.g. 1366×650) the stack is taller
+   than the window, so it starts right under the top padding. 16px less
+   padding keeps the whole stack, down to the Register link, on screen. */
 @media (min-width: 981px) {
   .hero {
     min-height: 100vh;
+    padding-top: calc(var(--nav-height) + var(--space-7));
+  }
+}
+
+/* --bp-md, --bp-tall: tall enough to center comfortably; usual padding */
+@media (min-width: 981px) and (min-height: 800px) {
+  .hero {
+    padding-top: calc(var(--nav-height) + var(--space-9));
   }
 }
 
@@ -1207,7 +1258,7 @@
   color: var(--color-text);
 }
 
-/* RSVP gold pill: .btn.btn--primary sized down for the bar */
+/* Bar pills (Register gold, RSVP ghost): .btn sized down for the bar */
 .site-header__cta {
   padding: var(--nav-cta-pad);
   font-size: var(--fs-sm);
@@ -1251,7 +1302,7 @@
 }
 
 /* Drawer open: lock page scroll, and lift the bar above the drawer so the
-   logo, RSVP pill, and ✕ stay visible and usable */
+   logo, Register pill, and ✕ stay visible and usable */
 .nav-open {
   overflow: hidden;
 }
@@ -1305,9 +1356,28 @@
   color: var(--color-primary);
 }
 
+/* Drawer pills: "Register" (gold) above "RSVP" (ghost), directly under the
+   last link after a hairline. Any spare height falls below them. */
+.nav-drawer__actions {
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-7);
+  border-top: var(--border-hairline) solid var(--color-border);
+}
+
+/* Same tracking as the bar pill on phones; wrapping allowed as a safety net
+   on very narrow drawers */
 .nav-drawer__cta {
   width: 100%;
-  margin-top: auto;
+  letter-spacing: var(--ls-nav-cta-sm);
+  white-space: normal;
+  text-align: center;
+}
+
+/* RSVP ghost pill: the quieter sibling of the gold Register pill. In the
+   bar from 981px only; under 981px it lives in the drawer. */
+.site-header__secondary {
+  display: none;
 }
 
 /* Backdrop behind the drawer; tapping it closes the drawer */
@@ -1345,6 +1415,10 @@
     display: block;
   }
 
+  .site-header__secondary {
+    display: inline-flex;
+  }
+
   .nav-toggle,
   .nav-drawer,
   .nav-scrim {
@@ -1352,8 +1426,8 @@
   }
 }
 
-/* Current page: on rsvp.html the RSVP pill turns outlined gold, so it
-   reads as "you are here" rather than a call to action. Same specificity
+/* Current page: on register.html the Register pill turns outlined gold, so
+   it reads as "you are here" rather than a call to action. Same specificity
    as the primary hover/active rules, and later, so it wins. */
 .btn.btn--primary[aria-current="page"] {
   background-color: transparent;
@@ -1365,6 +1439,13 @@
 
 .btn.btn--primary[aria-current="page"]:focus-visible {
   outline-color: var(--color-primary);
+}
+
+/* Current page: on rsvp.html the RSVP ghost pill gets the same gold
+   outline. The Register pill stays the filled gold CTA there. */
+.btn.btn--ghost[aria-current="page"] {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
 }
 
 /* --------------------------------------------------------------------------
@@ -1588,6 +1669,165 @@
   width: 100%;
 }
 
+/* Field groups (Register form): a gold micro-label heading, then fields.
+   Groups after the first sit under a hairline. */
+.form__group {
+  display: grid;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.form__group + .form__group {
+  padding-top: var(--space-7);
+  border-top: var(--border-hairline) solid var(--color-border);
+}
+
+.form__group-title {
+  color: var(--color-primary);
+}
+
+/* "(optional)" inside a label: quieter than the label itself */
+.field__optional {
+  font-weight: var(--fw-regular);
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--color-text-subtle);
+}
+
+/* Textarea: same well as inputs; grows only downward */
+.field__input--textarea {
+  resize: vertical;
+  line-height: var(--lh-base);
+}
+
+/* Select: native control with its arrow swapped for a hairline chevron
+   (a rotated, half-bordered square), so it matches the other fields.
+   Markup: .field__select > select.field__input */
+.field__select {
+  position: relative;
+}
+
+.field__select::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: var(--space-4);
+  width: var(--space-2);
+  height: var(--space-2);
+  border-right: var(--border-hairline) solid var(--color-text-muted);
+  border-bottom: var(--border-hairline) solid var(--color-text-muted);
+  transform: translateY(-75%) rotate(45deg);
+  pointer-events: none;
+}
+
+.field__select .field__input {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: calc(var(--space-4) * 2 + var(--space-2));
+  cursor: pointer;
+}
+
+/* Placeholder option showing ("Select your batch"): required + empty
+   value matches :invalid even with novalidate */
+.field__select .field__input:invalid {
+  color: var(--color-text-subtle);
+}
+
+.field__select option {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+}
+
+/* Short note under a choice (attendance). Empty until a choice is made;
+   it stays rendered so its aria-live updates are announced. */
+.field__note {
+  margin-top: var(--space-1);
+  font-size: var(--fs-md);
+  line-height: var(--lh-relaxed);
+  color: var(--color-text-muted);
+}
+
+.field__note--gold {
+  color: var(--color-primary);
+}
+
+/* --------------------------------------------------------------------------
+   Checkbox (consent)
+   Markup: label.check > input.check__input[type=checkbox] + span.check__box
+   + span.check__text. Like the radio pills, the real input covers the whole
+   row at opacity 0, so the native control does all the work.
+   -------------------------------------------------------------------------- */
+.check {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  font-size: var(--fs-md);
+  line-height: var(--lh-relaxed);
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.check__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* Centered on the first line of text */
+.check__box {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: var(--choice-indicator);
+  height: var(--choice-indicator);
+  margin-top: calc((1em * var(--lh-relaxed) - var(--choice-indicator)) / 2);
+  background-color: var(--color-bg);
+  border: var(--border-hairline) solid var(--color-border-strong);
+  border-radius: var(--radius-xs);
+  transition:
+    background-color var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out);
+}
+
+/* Checkmark: a rotated L, scaled in when checked */
+.check__box::after {
+  content: "";
+  width: calc(var(--choice-indicator) * .3);
+  height: calc(var(--choice-indicator) * .55);
+  border: solid var(--color-on-primary);
+  border-width: 0 var(--check-stroke) var(--check-stroke) 0;
+  transform: translateY(-15%) rotate(45deg) scale(0);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.check:hover .check__box {
+  border-color: var(--color-text-muted);
+}
+
+.check:has(:checked) .check__box {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.check:has(:checked) .check__box::after {
+  transform: translateY(-15%) rotate(45deg) scale(1);
+}
+
+/* The input is invisible, so the ring goes on the box */
+.check:has(:focus-visible) .check__box {
+  outline: var(--focus-ring-width) solid var(--color-primary);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.check:has([aria-invalid="true"]) .check__box {
+  border-color: var(--color-error);
+}
+
 /* --------------------------------------------------------------------------
    5.10 Radio pills
    Markup: fieldset.field.choices > legend.field__label + .choices__options
@@ -1696,19 +1936,26 @@
   .choices__options {
     grid-template-columns: 1fr 1fr;
   }
+
+  /* Stacked at every width, for labels too long for half the panel
+     (Register: "Sorry, I can't make it") */
+  .choices--stacked .choices__options {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* --------------------------------------------------------------------------
-   5.11 RSVP page
+   5.11 Form pages (RSVP and Register)
    No hero: the intro clears the fixed bar itself. The panel's contents are
-   swapped by js/rsvp.js (form → thank-you, or → closed message).
+   swapped by js/rsvp.js or js/register.js (form → thank-you, or → closed
+   message).
    -------------------------------------------------------------------------- */
-.rsvp {
+.form-page {
   padding-top: calc(var(--nav-height) + var(--section-pad-y));
   padding-bottom: var(--section-pad-y);
 }
 
-.rsvp-panel {
+.form-panel {
   max-width: var(--panel-max);
   margin-inline: auto;
   padding: var(--space-6);
@@ -1718,7 +1965,7 @@
 }
 
 /* Thank-you and closed messages: invitation-style, centered */
-.rsvp-message {
+.form-message {
   display: grid;
   justify-items: center;
   gap: var(--space-4);
@@ -1727,34 +1974,34 @@
 }
 
 /* Focus is moved here by script so it's announced; it isn't a control */
-.rsvp-message:focus {
+.form-message:focus {
   outline: none;
 }
 
-.rsvp-message .accent-rule {
+.form-message .accent-rule {
   margin-top: 0;
 }
 
-.rsvp-message__title {
+.form-message__title {
   font-size: var(--fs-lead);
   line-height: var(--lh-lead);
   letter-spacing: var(--ls-snug);
 }
 
-.rsvp-message__text {
+.form-message__text {
   max-width: var(--measure);
   font-size: var(--fs-lg);
   line-height: var(--lh-relaxed);
   color: var(--color-text-muted);
 }
 
-.rsvp-message .eyebrow {
+.form-message .eyebrow {
   margin-top: var(--space-2);
 }
 
 /* --bp-sm */
 @media (min-width: 641px) {
-  .rsvp-panel {
+  .form-panel {
     padding: var(--space-8);
   }
 }

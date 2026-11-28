@@ -1,56 +1,64 @@
 /**
- * MNHS Grand Alumni Homecoming: RSVP receiver
+ * MNHS Grand Alumni Homecoming: form receiver
  * ===========================================
- * Receives the RSVP form from rsvp.html and appends one row per response
- * to the "RSVPs" tab of the Google Sheet this script is attached to.
+ * One web app for both website forms. Each writes to its own tab of the
+ * Google Sheet this script is attached to:
+ *   formType "guest" or missing  → guest RSVP (rsvp.html)       → GUEST_SHEET_NAME
+ *   formType "alumni"            → alumni registration (register.html) → ALUMNI_SHEET_NAME
+ * Setup and redeploy steps: README.md → "Forms setup".
  *
- * How it's used:
- *   1. Paste this whole file into Extensions → Apps Script (from the Sheet).
- *   2. Deploy it as a web app (Execute as: Me, Who has access: Anyone).
- *   3. Paste the web app URL into RSVP_ENDPOINT in js/rsvp.js.
- * Full checklist: README.md → "RSVP setup".
+ * Guest fields:  fullName, attending ("Yes"/"No"), companions ("0"–"5"), website
+ * Alumni fields: fullName, batch, address, contactNumber (09XXXXXXXXX),
+ *                occupation, company (optional), attending ("Yes"/"No"),
+ *                consent ("Yes"), website
+ * "website" is the hidden honeypot: people leave it empty, bots fill it.
  *
- * What the website sends (a normal form POST, fields in e.parameter):
- *   fullName    the guest's name
- *   attending   "Yes" or "No"
- *   companions  "0" to "5" (always "0" when attending is "No")
- *   website     the hidden honeypot field; people leave it empty, bots fill it
- *
- * What this script answers (JSON):
+ * Answers (JSON):
  *   { "ok": true }                        saved (or silently ignored as spam)
- *   { "ok": false, "error": "<code>" }    not saved; codes are listed below
+ *   { "ok": false, "error": "<code>" }    not saved
  *
  * Error codes:
- *   "closed"              received after the RSVP deadline
- *   "invalid_name"        name missing, or longer than 100 characters
- *   "invalid_attending"   attending isn't exactly "Yes" or "No"
- *   "invalid_companions"  companions isn't a whole number from 0 to 5
+ *   "closed"              received after that form's deadline
+ *   "invalid"             unknown formType, or invalid alumni fields
+ *   "invalid_name"        guest name missing, or longer than 100 characters
+ *   "invalid_attending"   guest attending isn't exactly "Yes" or "No"
+ *   "invalid_companions"  guest companions isn't a whole number from 0 to 5
  *   "busy"                another response was being saved; try again
  *   "server"              something unexpected went wrong (see Executions)
  */
 
 
 /* --------------------------------------------------------------------------
-   Settings: the only lines you should need to change
+   Settings
    -------------------------------------------------------------------------- */
 
-/** Name of the tab (at the bottom of the Sheet) that receives the rows. */
-var SHEET_NAME = 'RSVPs';
+/** Tab names. Renaming a tab in the Sheet? Change it here too. */
+var GUEST_SHEET_NAME = 'RSVPs';
+var ALUMNI_SHEET_NAME = 'Preregistration';
 
-/**
- * Last moment to accept an RSVP: Philippine time (+08:00).
- * Keep this in sync with RSVP_DEADLINE in js/rsvp.js.
- */
-var RSVP_DEADLINE = '2026-12-20T23:59:59+08:00';
+/** Deadlines, Philippine time. Keep in sync with js/rsvp.js and js/register.js. */
+var RSVP_DEADLINE = '2026-12-30T23:59:59+08:00';
+var REGISTRATION_DEADLINE = '2026-12-30T23:59:59+08:00';
 
-/** Time zone used to write the Timestamp column. */
-var TIME_ZONE = 'Asia/Manila';
+/** Batch range. Keep in sync with js/register.js. */
+var BATCH_LATEST_YEAR = 2026;
+var BATCH_EARLIEST_YEAR = 1992;
 
-/** Limits on what the form may send. */
+/** Preregistration header row (created with the tab if it's missing). */
+var ALUMNI_HEADERS = [
+  'Timestamp', 'Full Name', 'Batch', 'Present Address', 'Contact Number',
+  'Occupation', 'Affiliation / Company', 'Attending', 'Raffle Eligible', 'Consent',
+];
+var ALUMNI_CONTACT_COLUMN = 5; // Contact Number, stored as plain text
+
+/** Limits. */
 var MAX_NAME_LENGTH = 100;
 var MAX_COMPANIONS = 5;
+var MAX_ADDRESS_LENGTH = 200;
+var MAX_OCCUPATION_LENGTH = 100;
+var MAX_COMPANY_LENGTH = 100;
 
-/** How long to wait (milliseconds) for another save to finish. */
+var TIME_ZONE = 'Asia/Manila';
 var LOCK_TIMEOUT_MS = 10000;
 
 
@@ -58,75 +66,60 @@ var LOCK_TIMEOUT_MS = 10000;
    Web app entry points
    -------------------------------------------------------------------------- */
 
-/**
- * Runs for every RSVP the website sends (an HTTP POST to the web app URL).
- */
 function doPost(e) {
   try {
-    // e.parameter holds the form fields; guard in case it's missing
     var params = (e && e.parameter) || {};
 
-    // 1. Honeypot: a real person never sees the "website" field, so anything
-    //    in it means a bot. Pretend it worked, so the bot learns nothing,
-    //    and write nothing.
+    // Honeypot: pretend it worked, write nothing
     if (String(params.website || '').trim() !== '') {
       return jsonResponse({ ok: true });
     }
 
-    // 2. Deadline: checked on Google's clock, so it can't be bypassed by
-    //    a visitor whose computer clock is wrong.
-    if (new Date().getTime() > new Date(RSVP_DEADLINE).getTime()) {
-      return jsonResponse({ ok: false, error: 'closed' });
-    }
-
-    // 3. Validate and clean up the fields.
-    var result = validate(params);
-    if (result.error) {
-      return jsonResponse({ ok: false, error: result.error });
-    }
-
-    // 4. Save the row.
-    return saveRsvp(result.data);
+    // Route by formType; missing = guest (keeps older guest pages working)
+    var formType = params.formType == null ? 'guest' : String(params.formType);
+    if (formType === 'guest') return handleGuest(params);
+    if (formType === 'alumni') return handleAlumni(params);
+    return jsonResponse({ ok: false, error: 'invalid' });
   } catch (err) {
-    // Shows up under Executions in the Apps Script editor
-    console.error('RSVP failed:', err);
+    console.error('Form failed:', err);
     return jsonResponse({ ok: false, error: 'server' });
   }
 }
 
-/**
- * Runs when someone opens the web app URL in a browser. Not used by the
- * form; it's just a quick way to check the deployment is live.
- */
+/** Opening the URL in a browser: quick check that the deployment is live. */
 function doGet() {
   return jsonResponse({ ok: true, service: 'MNHS RSVP' });
 }
 
 
 /* --------------------------------------------------------------------------
-   Validation
+   Guest RSVP
    -------------------------------------------------------------------------- */
 
-/**
- * Checks the form fields. Returns either { error: "<code>" } or
- * { data: { fullName, attending, companions } } with clean values.
- */
-function validate(params) {
-  // Name: required, trimmed, at most 100 characters.
-  // Runs of spaces inside the name are collapsed to one.
-  var fullName = String(params.fullName || '').trim().replace(/\s+/g, ' ');
+function handleGuest(params) {
+  if (isPast(RSVP_DEADLINE)) {
+    return jsonResponse({ ok: false, error: 'closed' });
+  }
+  var result = validateGuest(params);
+  if (result.error) {
+    return jsonResponse({ ok: false, error: result.error });
+  }
+  return saveGuest(result.data);
+}
+
+/** Returns { error } or { data: { fullName, attending, companions } }. */
+function validateGuest(params) {
+  var fullName = cleanName(params.fullName);
   if (fullName === '' || fullName.length > MAX_NAME_LENGTH) {
     return { error: 'invalid_name' };
   }
 
-  // Attending: exactly "Yes" or "No" (case-sensitive, as the form sends it).
   var attending = String(params.attending || '');
   if (attending !== 'Yes' && attending !== 'No') {
     return { error: 'invalid_attending' };
   }
 
-  // Companions: a whole number from 0 to 5, digits only (no "2.5", "-1",
-  // or "3 people"). Always 0 for guests who decline, whatever was sent.
+  // Whole number 0–5, digits only; always 0 when declining
   var companions = 0;
   if (attending === 'Yes') {
     var raw = String(params.companions == null ? '' : params.companions).trim();
@@ -139,67 +132,115 @@ function validate(params) {
     }
   }
 
-  return {
-    data: {
-      fullName: fullName,
-      attending: attending,
-      companions: companions,
-    },
-  };
+  return { data: { fullName: fullName, attending: attending, companions: companions } };
+}
+
+/** Row: Timestamp | Full Name | Attending | Companions | Total Headcount */
+function saveGuest(data) {
+  return withLock(function () {
+    var sheet = getSheet(GUEST_SHEET_NAME);
+    var headcount = data.attending === 'Yes' ? 1 + data.companions : 0;
+    sheet.appendRow([
+      timestamp(),
+      safeText(data.fullName),
+      safeText(data.attending),
+      data.companions,
+      headcount,
+    ]);
+  });
 }
 
 
 /* --------------------------------------------------------------------------
-   Writing to the Sheet
+   Alumni registration
    -------------------------------------------------------------------------- */
 
-/**
- * Appends one row:
- *   Timestamp | Full Name | Attending | Companions | Total Headcount
- * A script lock makes sure two guests submitting at the same moment
- * can't write over each other.
- */
-function saveRsvp(data) {
-  var lock = LockService.getScriptLock();
-
-  // Wait up to 10 seconds for any other save to finish
-  if (!lock.tryLock(LOCK_TIMEOUT_MS)) {
-    return jsonResponse({ ok: false, error: 'busy' });
+function handleAlumni(params) {
+  if (isPast(REGISTRATION_DEADLINE)) {
+    return jsonResponse({ ok: false, error: 'closed' });
   }
-
-  try {
-    var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
-    if (!sheet) {
-      throw new Error('No tab named "' + SHEET_NAME + '". Rename the tab or change SHEET_NAME.');
-    }
-
-    // The guest plus their companions; nobody is counted for a "No"
-    var headcount = data.attending === 'Yes' ? 1 + data.companions : 0;
-
-    sheet.appendRow([
-      Utilities.formatDate(new Date(), TIME_ZONE, 'yyyy-MM-dd HH:mm:ss'),
-      safeText(data.fullName),
-      data.attending,
-      data.companions,
-      headcount,
-    ]);
-
-    // Write now, before the lock is released
-    SpreadsheetApp.flush();
-    return jsonResponse({ ok: true });
-  } finally {
-    lock.releaseLock();
+  var data = validateAlumni(params);
+  if (!data) {
+    return jsonResponse({ ok: false, error: 'invalid' });
   }
+  return saveAlumni(data);
 }
 
-/**
- * Sheets treats text starting with = + - or @ as a formula. Putting an
- * apostrophe in front stores it as plain text instead (the apostrophe
- * isn't shown in the cell). Stops a "name" like =IMPORTXML(...) from
- * running inside your Sheet.
- */
-function safeText(value) {
-  return /^[=+\-@]/.test(value) ? "'" + value : value;
+/** Same options as the website: "2025–2026" … "1992–1993", "Earlier than 1992–1993". */
+function batchOptions() {
+  var label = function (start) { return start + '–' + (start + 1); }; // en dash
+  var options = [];
+  for (var start = BATCH_LATEST_YEAR - 1; start >= BATCH_EARLIEST_YEAR; start--) {
+    options.push(label(start));
+  }
+  options.push('Earlier than ' + label(BATCH_EARLIEST_YEAR));
+  return options;
+}
+
+/** Returns clean values, or null if anything is invalid. */
+function validateAlumni(params) {
+  var text = function (name) { return String(params[name] == null ? '' : params[name]).trim(); };
+  var fullName = cleanName(params.fullName);
+  var batch = text('batch');
+  var address = text('address');
+  var contactNumber = text('contactNumber');
+  var occupation = text('occupation');
+  var company = text('company');
+  var attending = text('attending');
+  var consent = text('consent');
+
+  var valid =
+    fullName !== '' && fullName.length <= MAX_NAME_LENGTH &&
+    batchOptions().indexOf(batch) !== -1 &&
+    address !== '' && address.length <= MAX_ADDRESS_LENGTH &&
+    /^09\d{9}$/.test(contactNumber) &&
+    occupation !== '' && occupation.length <= MAX_OCCUPATION_LENGTH &&
+    company.length <= MAX_COMPANY_LENGTH &&
+    (attending === 'Yes' || attending === 'No') &&
+    consent === 'Yes';
+
+  if (!valid) return null;
+  return {
+    fullName: fullName, batch: batch, address: address, contactNumber: contactNumber,
+    occupation: occupation, company: company, attending: attending, consent: consent,
+  };
+}
+
+/** Row: see ALUMNI_HEADERS. */
+function saveAlumni(data) {
+  return withLock(function () {
+    var sheet = getOrCreateAlumniSheet();
+    var row = sheet.getLastRow() + 1;
+    var values = [
+      timestamp(),
+      data.fullName,
+      data.batch,
+      data.address,
+      data.contactNumber,
+      data.occupation,
+      data.company,
+      data.attending,
+      data.attending === 'Yes' ? 'Yes' : 'No', // Raffle Eligible
+      data.consent,
+    ].map(function (value, i) { return i === 0 ? value : safeText(value); });
+
+    // Plain text, so the leading 0 is kept
+    sheet.getRange(row, ALUMNI_CONTACT_COLUMN).setNumberFormat('@');
+    sheet.getRange(row, 1, 1, values.length).setValues([values]);
+  });
+}
+
+/** The Preregistration tab, created with its header row if missing. */
+function getOrCreateAlumniSheet() {
+  var spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = spreadsheet.getSheetByName(ALUMNI_SHEET_NAME);
+  if (sheet) return sheet;
+
+  sheet = spreadsheet.insertSheet(ALUMNI_SHEET_NAME);
+  sheet.getRange(1, 1, 1, ALUMNI_HEADERS.length).setValues([ALUMNI_HEADERS]);
+  sheet.setFrozenRows(1);
+  sheet.getRange(1, ALUMNI_CONTACT_COLUMN, sheet.getMaxRows(), 1).setNumberFormat('@');
+  return sheet;
 }
 
 
@@ -207,7 +248,50 @@ function safeText(value) {
    Helpers
    -------------------------------------------------------------------------- */
 
-/** Wraps an object as a JSON response for the website. */
+/** Runs a write under the script lock; answers busy / ok. */
+function withLock(write) {
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(LOCK_TIMEOUT_MS)) {
+    return jsonResponse({ ok: false, error: 'busy' });
+  }
+  try {
+    write();
+    SpreadsheetApp.flush();
+    return jsonResponse({ ok: true });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** A tab by exact name; throws (→ "server") rather than writing elsewhere. */
+function getSheet(name) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(name);
+  if (!sheet) {
+    throw new Error('No tab named "' + name + '". Rename the tab or change the constant in Code.gs.');
+  }
+  return sheet;
+}
+
+/** Trimmed, with runs of spaces collapsed. */
+function cleanName(value) {
+  return String(value || '').trim().replace(/\s+/g, ' ');
+}
+
+/** Checked on Google's clock, not the visitor's. */
+function isPast(deadline) {
+  return new Date().getTime() > new Date(deadline).getTime();
+}
+
+function timestamp() {
+  return Utilities.formatDate(new Date(), TIME_ZONE, 'yyyy-MM-dd HH:mm:ss');
+}
+
+/** Text starting with = + - @ is stored as text, never run as a formula. */
+function safeText(value) {
+  value = String(value);
+  return /^[=+\-@]/.test(value) ? "'" + value : value;
+}
+
 function jsonResponse(obj) {
   return ContentService
     .createTextOutput(JSON.stringify(obj))
@@ -216,13 +300,23 @@ function jsonResponse(obj) {
 
 
 /* --------------------------------------------------------------------------
-   Manual test: run this from the editor (select "testSubmission" in the
-   toolbar, then Run). The first run asks you to authorize the script.
-   It adds one row named "TEST: delete me". Delete that row afterwards.
+   Manual tests: pick one in the toolbar, then Run. Each adds a row named
+   "TEST: delete me"; delete it afterwards.
    -------------------------------------------------------------------------- */
 function testSubmission() {
   var response = doPost({
     parameter: { fullName: 'TEST: delete me', attending: 'Yes', companions: '2', website: '' },
   });
-  console.log(response.getContent()); // expect {"ok":true}, or "closed" after the deadline
+  console.log(response.getContent()); // expect {"ok":true}
+}
+
+function testAlumniSubmission() {
+  var response = doPost({
+    parameter: {
+      formType: 'alumni', fullName: 'TEST: delete me', batch: '2005–2006',
+      address: 'Mantalongon, Dalaguete, Cebu', contactNumber: '09171234567',
+      occupation: 'Teacher', company: '', attending: 'Yes', consent: 'Yes', website: '',
+    },
+  });
+  console.log(response.getContent()); // expect {"ok":true}
 }

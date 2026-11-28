@@ -7,18 +7,18 @@
 (function () {
   'use strict';
 
-  /* RSVP ENDPOINT: paste the Google Apps Script web app URL (ends in /exec).
-     It must answer with JSON: { ok: true } or { ok: false, error }.
-     Setup steps: README.md → "RSVP setup"; script: apps-script/Code.gs. */
-  const RSVP_ENDPOINT = 'https://script.google.com/macros/s/AKfycbw1-ZKK3iIneTqYapzjnX9acyUw4BOBEEkEu5A_5zMws9QC2diIDWdjsRnJwLBOVxtr/exec';
+  /* RSVP ENDPOINT: the shared Apps Script URL, set once in js/config.js
+     (loaded first). It answers with JSON: { ok: true } or { ok: false, error }.
+     Setup steps: README.md → "Forms setup"; script: apps-script/Code.gs. */
+  const RSVP_ENDPOINT = FORMS_ENDPOINT;
 
   /* RSVP DEADLINE: the last moment to respond. ISO 8601 with the Philippine
      time zone offset (+08:00). Checked against the visitor's clock on every
      page load, and again on submit (for tabs left open past the deadline).
      Keep in sync with RSVP_DEADLINE in apps-script/Code.gs. */
-  const RSVP_DEADLINE = '2026-12-20T23:59:59+08:00';
+  const RSVP_DEADLINE = '2026-12-30T23:59:59+08:00';
 
-  const MAX_COMPANIONS = 5;''
+  const MAX_COMPANIONS = 5;
 
   const ERRORS = {
     fullName: 'Please enter your full name.',
@@ -64,14 +64,14 @@
 
   // Heading with one gold italic accent word: "<before><em>accent</em>."
   function title(before, accent) {
-    const h2 = el('h2', 'rsvp-message__title', before);
+    const h2 = el('h2', 'form-message__title', before);
     h2.append(el('em', '', accent), '.');
     return h2;
   }
 
   // announce: true moves focus to the message and makes it a live region
   function showMessage(heading, lines, announce) {
-    const message = el('div', 'rsvp-message');
+    const message = el('div', 'form-message');
     message.append(el('span', 'accent-rule'), heading);
     message.firstChild.setAttribute('aria-hidden', 'true');
     lines.forEach((line) => message.append(line));
@@ -88,7 +88,7 @@
   function showClosed(announce) {
     showMessage(
       title('RSVPs are now ', 'closed'),
-      [el('p', 'rsvp-message__text', 'We’ll see you on December 30!')],
+      [el('p', 'form-message__text', 'We’ll see you on December 30!')],
       announce
     );
   }
@@ -96,11 +96,11 @@
   function showThanks(data) {
     const lines = [];
     if (data.attending === 'Yes') {
-      lines.push(el('p', 'rsvp-message__text', 'We can’t wait to see you.'));
+      lines.push(el('p', 'form-message__text', 'We can’t wait to see you.'));
       const companions = Number(data.companions);
       if (companions > 0) lines.push(el('p', 'eyebrow', `Party of ${companions + 1}`));
     } else {
-      lines.push(el('p', 'rsvp-message__text', 'You’ll be missed.'));
+      lines.push(el('p', 'form-message__text', 'We’re sorry you can’t make it, and we hope to celebrate with you another time.'));
     }
     showMessage(title('Thank you, ', data.fullName), lines, true);
   }
@@ -249,6 +249,7 @@
 
     const attending = attendingValue();
     const data = {
+      formType: form.elements.formType.value, // "guest": the script routes by this
       fullName: nameInput.value.trim(),
       attending,
       companions: attending === 'Yes' ? String(Number(companionsInput.value)) : '0',
@@ -262,7 +263,7 @@
     }
 
     if (RSVP_ENDPOINT.startsWith('[')) {
-      console.warn('RSVP_ENDPOINT is still the placeholder. Paste the Apps Script URL in js/rsvp.js.');
+      console.warn('FORMS_ENDPOINT is still the placeholder. Paste the Apps Script URL in js/config.js.');
       showSubmitError();
       return;
     }

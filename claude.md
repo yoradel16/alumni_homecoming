@@ -11,9 +11,12 @@ The homepage should feel like an **invitation**: elegant, celebratory, and minim
 - Fonts via Google Fonts: **Cormorant** (headings) and **Inter** (body).
 
 ## Pages
-The site has only **two pages**:
+The site has **three pages**:
 1. **Home** (`index.html`): a single-page info site made of sections
-2. **RSVP** (`rsvp.html`): the main call to action
+2. **RSVP** (`rsvp.html`): for **invited guests**. The secondary call to action.
+3. **Alumni Registration** (`register.html`): for **MNHS alumni** registering for the homecoming (design-system.md §5.15). **The primary call to action**, since most visitors are alumni. Same layout and form components as the RSVP page.
+
+**Wording rule:** "Register" / "Registration" is always for alumni; "RSVP" is always for invited guests. Never mix them in labels, links or messages, so the two are never confused.
 
 ### Home sections (in order)
 Each section has an `id` so the navbar can link to it with anchor links.
@@ -24,9 +27,10 @@ Each section has an `id` so the navbar can link to it with anchor links.
    - Slogan (small uppercase sans, short hairlines on both sides): "Then & Now, Still One MNHS"
    - Event details as When / Where label-value blocks: December 30, 2026, 8:30 AM · Mantalongon National High School, Sua Campus, Mantalongon, Dalaguete, Cebu
    - Compact countdown: Days / Hrs / Min / Sec to the event, in vanilla JS. The target date is one clearly labeled constant (`EVENT_DATE` in `js/main.js`).
-   - Primary button: "RSVP →" (links to `rsvp.html`)
+   - Primary button: "Register →" (links to `register.html`)
+   - Under it, a small cross-link: "Invited guest? RSVP here →" (links to `rsvp.html`)
 2. **Program** (`#program`): "Program of *Activities*", the event schedule as a timeline (design-system.md §5.7)
-3. **Guest Info** (`#guest-info`): "Good to *Know*", six info cards for special guests and guests of honor: arrival, seating, parking, motorcade, attire, questions (design-system.md §5.12). It replaced the old Announcements section.
+3. **Honored Guests** (`#honored-guests`): eyebrow "For Our Teachers, Administrators & Special Guests", heading "Good to *Know*", six info cards for teachers, administrators, special guests and guests of honor (named so alumni don't mistake it for their section): arrival, seating, parking, motorcade, attire, questions (design-system.md §5.12). It replaced the old Announcements section.
 4. **Footer**
 
 There is no separate countdown section; it lives in the hero (design-system.md §5.3, decision 10).
@@ -37,12 +41,15 @@ More sections get added one at a time, as I request them.
 - Links:
   - Home → `#home`
   - Program → `#program`
-  - Guest Info → `#guest-info`
-  - **RSVP** → `rsvp.html`, styled as a highlighted button (the primary CTA) and visually distinct from the other links
-- On `rsvp.html`, the section links point back to the homepage sections (e.g. `index.html#guest-info`).
+  - Honored Guests → `#honored-guests`
+  - **RSVP** → `rsvp.html`, a ghost pill (the secondary CTA). In the bar from 981px; inside the menu drawer on mobile.
+  - **Register** → `register.html`, the gold pill (the primary CTA), visually distinct from the other links. It stays in the top bar on mobile.
+- In the mobile drawer, Register (gold, full width) and then RSVP (ghost, full width) sit directly below the last link, after a hairline.
+- The current page's pill carries `aria-current="page"`.
+- On `rsvp.html` and `register.html`, the section links point back to the homepage sections (e.g. `index.html#honored-guests`).
 - Use smooth scrolling for anchor links, respecting `prefers-reduced-motion`. Account for the header height so section headings aren't hidden under a sticky nav (use `scroll-margin-top`).
 - Mobile: a compact header with a simple menu toggle written in vanilla JS. The menu closes after a link is tapped.
-- Use the same header and footer on both pages.
+- Use the same header and footer on every page.
 
 ## Design direction
 - **Inspiration:** https://tayosawakas.com/. Match its color palette, typography feel, and design system. Use our own content, images, and logo; never copy their assets, logos, or text.
@@ -62,11 +69,16 @@ More sections get added one at a time, as I request them.
 ## File structure
 ```
 /index.html          — Home (hero with countdown, program, guest info)
-/rsvp.html           — RSVP page
+/rsvp.html           — RSVP page (invited guests)
+/register.html       — Alumni Registration page (MNHS alumni)
 /css/tokens.css      — design tokens only
 /css/base.css        — reset, typography, layout primitives
 /css/components.css  — nav, buttons, cards, countdown, footer, etc.
 /js/main.js          — nav toggle, countdown, smooth scroll
+/js/config.js        — shared FORMS_ENDPOINT (Apps Script URL) for both forms
+/js/rsvp.js          — RSVP form (rsvp.html only)
+/js/register.js      — Alumni Registration form (register.html only)
+/apps-script/Code.gs — one web app for both forms (routes by formType to the RSVPs / Preregistration tabs)
 /assets/images/
 /reference/          — inspiration screenshots (not shipped)
 /design-system.md

@@ -198,7 +198,7 @@ The default state is **flat**: hairline borders, no shadows. Shadows appear only
 - Durations: `--dur-fast: .2s` (color, lift), `--dur-base: .3s` (border, shadow), `--dur-slow: .4s` (nav background, drawer slide), `--dur-slower: .6s` (image zoom).
 - **Hover lift:** buttons `translateY(-1px)`, cards `translateY(-3px)`. Arrow glyphs slide `translateX(4px)` (3px in small links).
 - **Reveal on scroll (optional):** fade in, rise 24px, and blur from 12px to 0 over 1.4s. On page load the hero uses the same effect with staggered delays.
-- **CTA pulse (optional):** the inspo pulses a gold ring outward every 2.8s on the RSVP buttons. If we use it, keep it to the single hero CTA. `[adapted]`
+- **CTA pulse (optional):** the inspo pulses a gold ring outward every 2.8s on its RSVP buttons. If we use it, keep it to the single hero CTA. `[adapted]`
 - **`prefers-reduced-motion: reduce` disables all of it:** no smooth scroll, reveals, pulse, or lifts. Elements appear in their final state. `[adapted]`
 
 ### Breakpoints
@@ -256,26 +256,31 @@ Every `<section>` with an `id` gets `scroll-margin-top: var(--nav-height)`. Use 
 
 These are structure, states, and responsive behavior only. Each component uses only tokens from sections 1–4.
 
-### 5.1 Navbar (with RSVP button) `[read]`
+### 5.1 Navbar (with Register and RSVP pills) `[read]`
 - **Position:** fixed to the top, full width, `--z-nav`.
 - **Initial state** (over the hero): transparent background, transparent bottom border, padding 22px × 48px (desktop).
 - **Scrolled state:** JS toggles a class after a small scroll. It gets `--color-overlay`, a 20px backdrop blur, a 1px bottom border in `--color-border`, and padding of 14px × 48px. All of this transitions over `--dur-slow`.
-- **Layout:** logo on the left (our own MNHS mark), section links, and the RSVP button on the right, using `space-between`.
+- **Layout:** logo on the left (our own MNHS mark), section links, and the RSVP (ghost) + Register (gold) pills on the right, using `space-between`.
 - **Links:** nav-link type (14px, 0.18em, uppercase), `--color-text-muted`, with a 32px gap. Hover and active state switch to `--color-text`. The current section can use `aria-current` with a paper color.
-- **RSVP button:** visually distinct from the links.
-  - A gold pill: `--color-primary` background, `--color-on-primary` text, 14px / 600 / 0.18em uppercase, padding 10px × 20px.
+- **CTA priority** `[adapted]`: most visitors are alumni, so **Register is the primary CTA** and **RSVP (invited guests) is secondary**, everywhere: navbar, drawer, hero, and Program section.
+- **Register pill** (primary, links to `register.html`, label "Register"): visually distinct from the links.
+  - A gold pill (`.btn--primary.site-header__cta`): `--color-primary` background, `--color-on-primary` text, 14px / 600 / 0.18em uppercase, padding 10px × 20px. It sits last, at the far right.
   - Hover: `translateY(-1px)` + `--shadow-gold`.
-  - Mobile: 12px / 0.12em, padding 8px × 14px, and it **stays visible in the bar**.
+  - Mobile: 12px / 0.12em, padding 8px × 14px, and it **stays visible in the bar** (fits next to the logo and menu button down to 320px).
+- **RSVP pill** (secondary, links to `rsvp.html`): the quieter sibling of the Register pill.
+  - A ghost pill (`.btn--ghost`, §5.4) at the same size (`.site-header__cta`), 12px gap before the Register pill. Paper text, `--color-border-strong` border; hover turns the border paper. No lift or glow.
+  - In the bar **from 981px only** (`.site-header__secondary`). Under 981px only the Register pill stays in the bar, and RSVP moves to the drawer.
+- **Wording rule:** "Register" / "Registration" is always for alumni (`register.html`); "RSVP" is always for invited guests (`rsvp.html`). Never mix them in labels, links or messages.
 - **Mobile (under 981px):**
   - The links hide and a 40 × 40px hamburger button appears: three 22 × 2px bars with 6px gaps that morph into an ✕ when open.
   - The button opens a right-side drawer: width `min(300px, 85vw)`, background `--color-bg` at 98% opacity, 1px left border.
   - Drawer links are serif *italic* 26px in `--color-text-muted`, with 20px vertical padding and a hairline between each. Hover and active links turn gold.
-  - The bottom of the drawer holds a full-width primary RSVP button.
+  - Directly below the last link (Honored Guests), not pinned to the bottom: `.nav-drawer__actions` has a hairline (`--color-border`) on top and `--space-7` padding above two full-width pills, `--space-3` apart: **Register** (primary, gold) first, then **RSVP** (ghost). Any spare height falls at the bottom of the drawer. Both pills use 0.12em tracking (`--ls-nav-cta-sm`) and may wrap as a safety net.
   - A dimmed backdrop (`--color-scrim` + 4px blur) sits behind the drawer. Tapping it closes the drawer.
   - **Tapping any link closes the drawer.** `Esc` closes it too. The toggle button carries `aria-expanded` and `aria-controls`. Body scroll is locked while the drawer is open.
   - Padding: 14px × 20px at 641–980px, 12px × 16px under 641px.
-- **Same header on both pages.** On `rsvp.html`, the section links and logo become `index.html#…`.
-- **Current page** `[adapted]`: on `rsvp.html` both RSVP pills (bar and drawer) carry `aria-current="page"` and turn **outlined gold**: transparent fill, 1px `--color-primary` border, gold text, no hover lift or glow. It still reads as the RSVP item without acting as a CTA to the page you're on.
+- **Same header on every page.** On `rsvp.html` and `register.html`, the section links and logo become `index.html#…`.
+- **Current page** `[adapted]`: on `register.html` both Register pills (bar and drawer) carry `aria-current="page"` and turn **outlined gold**: transparent fill, 1px `--color-primary` border, gold text, no hover lift or glow, no arrow. It still reads as the Register item without acting as a CTA to the page you're on. On `rsvp.html` both RSVP pills carry `aria-current="page"` and get the same gold border and text; the Register pill stays filled gold there.
 
 ### 5.2 Hero `[read]` layout, `[adapted]` content
 - **Size:** `min-height: 100vh` (`100svh` on mobile, so the browser chrome doesn't crop it). Full-width background image, `cover`, focal point near the top.
@@ -292,9 +297,11 @@ These are structure, states, and responsive behavior only. Each component uses o
      - From 641px: side by side, centered, 40px side padding each, a 1px vertical hairline (`--color-border-strong`) between them.
      - Under 641px: stacked, with a 40px × 1px hairline between them and 20px above and below it.
   6. **Compact countdown** (§5.3), `--space-7` below the details, with a hairline on top and 24px under it.
-  7. Primary CTA "RSVP →", `--space-7` below. Hero size: 15px, padding 16px × 40px; under 641px: 12px, padding 12px × 24px. Tracking stays `--ls-button` (snapped from 0.22em, decision 8).
+  7. Primary CTA "Register →" (links to `register.html`), `--space-7` below. Hero size: 15px, padding 16px × 40px; under 641px: 12px, padding 12px × 24px. Tracking stays `--ls-button` (snapped from 0.22em, decision 8).
+  8. Cross-link (§5.14) "Invited guest? *RSVP here →*" (links to `rsvp.html`), `--space-4` below the button (`.hero__cross-link`). Register is the primary CTA, RSVP the secondary one (§5.1).
 - **Text legibility:** a soft text shadow (`--shadow-text`: `0 4px 32px rgba(0,0,0,.6)`) on the **whole stack**, not just the h1. The button turns it off. Small labels in the hero (micro labels, countdown units) use `--color-text-muted`, not subtle: subtle measured ~3.3:1 over the photo. `[adapted]`
-- **Fit:** from eyebrow to button, the stack fits without scrolling at 1440×900, 1366×768, and 1366×650 (a 1366×768 laptop once browser toolbars are counted). On phones the hero may grow taller than the screen.
+- **Fit:** from eyebrow to the RSVP cross-link, the stack fits without scrolling at 1440×900, 1366×768, and 1366×650 (a 1366×768 laptop once browser toolbars are counted). On phones the hero may grow taller than the screen.
+- **Top padding** (desktop): `--nav-height + --space-7` from 981px, back to `--nav-height + --space-9` from 981px and at least 800px tall (`--bp-tall`). On short laptop screens the stack is taller than the window and starts right under this padding, so the 16px saving keeps the cross-link on screen.
 - **No bottom rail.** Date and venue stay in the centered stack (see §6). The inspo's rail pattern (a hairline-topped strip of label/value pairs) remains available for a future section if needed.
 
 ### 5.3 Countdown `[adapted]`
@@ -324,8 +331,8 @@ All buttons are pills (`--radius-pill`) with uppercase sans labels. A trailing "
 
 | Variant | Look | Hover | Use |
 |---|---|---|---|
-| **Primary** | Gold fill, ink text, 16px / 600 / 0.2em, padding 16px × 24px (13px, 12px × 20px under 641px), 8px gap before the arrow | `translateY(-1px)` + `--shadow-gold` | RSVP: hero, nav, end of page |
-| **Ghost** | Transparent, paper text, 1px `--color-border-strong` | Border becomes `--color-text` | Secondary actions |
+| **Primary** | Gold fill, ink text, 16px / 600 / 0.2em, padding 16px × 24px (13px, 12px × 20px under 641px), 8px gap before the arrow | `translateY(-1px)` + `--shadow-gold` | Register: hero, nav, Program section |
+| **Ghost** | Transparent, paper text, 1px `--color-border-strong` | Border becomes `--color-text` | Secondary actions (RSVP pill in the nav and drawer) |
 | **Small ghost link** | Transparent, paper text, 1px `--color-border-strong`, 11px / 500 / 0.18em, padding 8px × 16px, 8px gap | Fills gold, ink text | "Read more →" inside cards |
 | **Text arrow link** `[adapted]` | No border or fill. Gold sans uppercase 12px / 0.2em + "→" | Arrow slides; text turns `--color-text` | Inline "See full schedule →" |
 
@@ -350,7 +357,7 @@ All buttons are pills (`--radius-pill`) with uppercase sans labels. A trailing "
 - Content starts 24–56px below (see §4).
 
 ### 5.6 Announcement card `[read]`
-> **Unused.** Guest Info (§5.12) replaced the Announcements section (decision 14). The `.card*` CSS stays in `components.css` for reuse; `.card-grid` is still in use.
+> **Unused.** Honored Guests (§5.12) replaced the Announcements section (decision 14). The `.card*` CSS stays in `components.css` for reuse; `.card-grid` is still in use.
 
 - **Container:** `--color-surface`, 1px `--color-border`, `--radius-sm`, padding 32px (24px under 641px), `overflow: hidden`, flex column, so the link can pin to the bottom and equal-height cards line up in the grid.
 - **Optional image:** 16:9, bleeding to the card edges (negative margins equal to the padding), with a 1px `--color-border` underneath and 24px below it.
@@ -384,7 +391,7 @@ The inspo has no schedule. The layout is adapted from an event-program poster (`
   - Value: `.value` (serif italic 22 / 26 / 28px). A row can hold several values (the three venues).
   - Sub-line: `.meta-list__sub`, 14px, subtle (e.g. "Wednesday").
   - Prices use tabular figures (`.meta-list__value`).
-- **CTA:** primary "RSVP →", 32px below the rows.
+- **CTA:** primary "Register →" (links to `register.html`), 32px below the rows.
 
 **Schedule (right column)**
 - "Schedule" micro label, 16px padding and a hairline below.
@@ -409,9 +416,9 @@ The inspo has no schedule. The layout is adapted from an event-program poster (`
 - **Container:** `--color-bg-deep`, 1px top `--color-border`. Padding: 56px top, 24px sides, 24px bottom under 981px; 80px × 64px × 32px from 981px.
 - **Grid:** see §4 (1 → 2 → `2fr 1fr 1fr 1fr`). There is 56px of padding below it, then a hairline.
   - **Brand column:** our logo (max width about 100px), then a 15px / 1.7 subtle blurb (max 360px) 16px below. Example: "MNHS Grand Alumni Homecoming · [EVENT DATE] · [VENUE]".
-  - **Link columns:** footer heading (13px / 600 / 0.32em, paper), 16px below it a list of 15px subtle links with 10px between items. Hover turns paper. Columns: "Explore" (Home, Program, Guest Info, RSVP) and "Connect" (social and contact placeholders).
+  - **Link columns:** footer heading (13px / 600 / 0.32em, paper), 16px below it a list of 15px subtle links with 10px between items. Hover turns paper. Columns: "Explore" (Home, Program, Honored Guests, Alumni Registration, RSVP) and "Connect" (social and contact placeholders).
 - **Baseline row:** 28px above, legal style (11px, 0.18em, uppercase, `--color-text-subtle`, which is lifted from the inspo's failing .35). © line on the left, small links on the right. Stacked and centered with a 12px gap under 981px.
-- **Same footer on both pages.** On `rsvp.html` the links point to `index.html#…` and the RSVP link carries `aria-current="page"` (paper color).
+- **Same footer on every page.** On `rsvp.html` and `register.html` the links point to `index.html#…`, and the current page's link (RSVP or Alumni Registration) carries `aria-current="page"` (paper color).
 - **As built** (snapped to tokens, decision 8): side padding uses `--gutter`; link gap `--space-3` (inspo 10px); grid gap `--space-6` until 981px (inspo 28px at tablet); baseline `--space-7` above (inspo 28px); logo width `--space-13` (96px). From 641px the brand spans both columns; from 981px the two link columns sit in the last two of the four tracks. Column headings are `h2.site-footer__heading`. Connect links are `[PLACEHOLDER]`s.
 
 ### 5.9 Form fields `[adapted]`
@@ -424,15 +431,21 @@ The inspo has no forms. Fields follow the ink-and-hairline look: a dark well on 
 | Label (and legend) | Meta-label type: sans 500, 12px (`--fs-sm`), `--ls-label`, uppercase, **muted** (subtle is too faint for labels). Always visible; never placeholder-only. `--space-2` above the input. |
 | Input | `--color-bg` well, 1px `--color-border-strong`, `--radius-sm`, min height `--field-height` (48px), padding 12 × 16px, 16px text (stops iOS zoom), `color-scheme: dark`. Autofill is kept on the ink well. |
 | Short input | `.field__input--short`: max width `--space-14`, for numbers (companions). |
-| Hint | 14px, subtle. Linked with `aria-describedby`. |
+| Textarea | `textarea.field__input.field__input--textarea`: the same well, `rows="2"` for short addresses, `--lh-base`, resizes vertically only. |
+| Select | `.field__select` > `select.field__input`: the native control (keeps the platform picker and keyboard behavior) with its arrow removed. The wrapper draws a chevron: a `--space-2` square with hairline right and bottom borders in `--color-text-muted`, rotated 45deg, `--space-4` from the right edge. Right padding clears it. The first option is the placeholder (`value=""`, `disabled selected`); while it shows, the text is subtle (`select:required:invalid`, which works even with `novalidate`). Options are paper on ink. |
+| Hint | `p.field__hint`, between the label and the control: 14px, subtle. Linked with `aria-describedby`, and kept ahead of the error id when an error is added. Use it for formats ("e.g. 0917 123 4567") and expected content ("Barangay, Town/City, Province"), never as the only label. |
+| Optional marker | `span.field__optional` inside the label: "(optional)" in lowercase, regular weight, normal letter-spacing, subtle. Only optional fields are marked; everything else is required. |
+| Choice note | `p.field__note` under a radio group: 14px / 1.7, muted, or gold with `.field__note--gold`. It is always rendered (empty until a choice is made) with `aria-live="polite"`, so the change is announced. |
 | Hover | Border becomes `--color-text-muted`. |
 | Focus | Border becomes `--color-primary`, plus the standard gold `:focus-visible` ring. |
 | Invalid | `aria-invalid="true"` → border `--color-error`. Error text below: 13px (`--fs-sm-plus`), `--color-error`, `--space-2` gap. |
 | Form alert | `.form__alert` (`role="alert"`) above the submit button: 14px, `--color-error` text and 1px border, `--radius-sm`, centered. For request failures, not field errors. |
 | Submit | Full-width primary button (`.form__submit`). While sending: the loading state (§5.4): label "Sending" + spinner, arrow hidden, `disabled` + `aria-busy="true"`. |
 
-**Behavior (js/rsvp.js):**
-- The form has `novalidate`; validation runs on submit. Each invalid field gets `aria-invalid` and its error id added to `aria-describedby` (after any hint id), and focus moves to the first invalid field. Fields that have shown an error re-check themselves as they change, so errors clear as soon as they're fixed.
+**Field groups** (longer forms, e.g. Register): `.form__group` (`role="group"`, `aria-labelledby` its heading) > `h2.micro-label.form__group-title` + fields. The heading is the micro label in `--color-primary`. Fields inside a group are `--space-6` apart; groups are `--space-7` apart, and every group after the first has a hairline (`--color-border`) on top with `--space-7` padding.
+
+**Behavior (js/rsvp.js, js/register.js):**
+- The form has `novalidate`; validation runs on submit. Nothing is flagged while someone types before their first submit. Each invalid field gets `aria-invalid` and its error id added to `aria-describedby` (after any hint id), and focus moves to the first invalid field. Fields that have shown an error re-check themselves as they change, so errors clear as soon as they're fixed.
 - Error messages are empty and `hidden` while the field is valid, so screen readers never read stale text.
 - `[hidden]` always wins over component `display` values (base.css).
 
@@ -448,27 +461,29 @@ Pill-shaped choices for a short, either/or question (e.g. "Joyfully accepts" / "
 - **Checked:** `--color-primary` border and ring, `--color-primary-tint` background, paper text, gold dot.
 - **Focus:** the gold focus ring is drawn on the pill (`:has(:focus-visible)`), since the input itself is invisible.
 - **Invalid:** border `--color-error`. `aria-invalid` and `aria-describedby` go on each radio, and focus moves to the first radio.
-- **Layout:** stacked under 641px; two equal columns from 641px, `--space-3` gap.
+- **Layout:** stacked under 641px; two equal columns from 641px, `--space-3` gap. `.choices--stacked` keeps them stacked at every width, for labels too long for half the panel (Register's "Sorry, I can't make it").
 
 ### 5.11 RSVP page `[adapted]`
-**Structure:** header (RSVP pill current) → `section.rsvp` > `.container` > centered `.section-head` + `.rsvp-panel` → footer.
+The page, panel and message classes (`.form-page`, `.form-panel`, `.form-message`) are shared with the Register page (§5.15).
+
+**Structure:** header (RSVP pill current) → `section.form-page` > `.container` > centered `.section-head` + `.form-panel` → footer.
 
 - **No hero.** The section clears the fixed bar itself: top padding `--nav-height + --section-pad-y`, bottom `--section-pad-y`.
-- **Intro** (`.section-head--center`): eyebrow "Alumni Kumustahay · December 30, 2026", h1 "Kindly *Respond*" (page-title size), and the muted line "Please let us know if you'll be joining us by December 20, 2026."
-- **Panel** (`.rsvp-panel`): `--color-surface`, 1px `--color-border`, `--radius-sm`, max width `--panel-max` (560px), centered; padding `--space-6` (`--space-8` from 641px).
+- **Intro** (`.section-head--center`): eyebrow "Alumni Kumustahay · December 30, 2026", h1 "Kindly *Respond*" (page-title size), the muted line "Please let us know if you'll be joining us by December 30, 2026.", then the cross-link (§5.14) "Are you an MNHS alumnus or alumna? *Register here →*"
+- **Panel** (`.form-panel`): `--color-surface`, 1px `--color-border`, `--radius-sm`, max width `--panel-max` (560px), centered; padding `--space-6` (`--space-8` from 641px).
 - **Fields:** Full Name (text, required) → Will you be attending? (radio pills, required) → Number of Companions (0–5, default 0, shown only when accepting; "0" is sent when declining) → a visually hidden honeypot ("website", `tabindex="-1"`, `autocomplete="off"`, wrapper `aria-hidden`) → alert → "Send RSVP →".
-- **Messages** (`.rsvp-message`, which replaces the form inside the panel): centered stack, `--space-4` gap — a short gold `.accent-rule`, an h2 at `--fs-lead` with one gold italic accent word, a muted 18px line, and optionally an eyebrow.
+- **Messages** (`.form-message`, which replaces the form inside the panel): centered stack, `--space-4` gap — a short gold `.accent-rule`, an h2 at `--fs-lead` with one gold italic accent word, a muted 18px line, and optionally an eyebrow.
   - Accepted: "Thank you, *[Name]*." / "We can't wait to see you." / eyebrow "Party of N" when companions > 0 (N = companions + 1).
-  - Declined: "Thank you, *[Name]*." / "You'll be missed."
+  - Declined: "Thank you, *[Name]*." / "We're sorry you can't make it, and we hope to celebrate with you another time."
   - Closed: "RSVPs are now *closed*." / "We'll see you on December 30!"
   - After a submit the message has `role="status"` and `tabindex="-1"` and receives focus. The closed message shown on page load takes no focus. The name is inserted as text, never HTML.
-- **Constants** (top of `js/rsvp.js`): `RSVP_ENDPOINT` (Apps Script web app URL) and `RSVP_DEADLINE` (`2026-12-20T23:59:59+08:00`). The deadline is checked against the visitor's clock on every page load and again on submit.
-- **Request:** `fetch` POST with a `URLSearchParams` body and no custom headers (a "simple" request, so no CORS preflight). Fields: `fullName`, `attending` (Yes/No), `companions`, `website`. Expects `{ ok: true }` or `{ ok: false, error }`; anything else, a network failure, or non-JSON shows the form alert and keeps the form filled in. A filled honeypot shows the normal thank-you and sends nothing.
+- **Constants:** the Apps Script URL is `FORMS_ENDPOINT` in `js/config.js`, shared with the Register page and loaded first. At the top of `js/rsvp.js`: `RSVP_DEADLINE` (`2026-12-30T23:59:59+08:00`). The deadline is checked against the visitor's clock on every page load and again on submit.
+- **Request:** `fetch` POST with a `URLSearchParams` body and no custom headers (a "simple" request, so no CORS preflight). Fields: `formType` (`guest`, from a hidden input), `fullName`, `attending` (Yes/No), `companions`, `website`. Expects `{ ok: true }` or `{ ok: false, error }`; anything else, a network failure, or non-JSON shows the form alert and keeps the form filled in. A filled honeypot shows the normal thank-you and sends nothing.
 
-### 5.12 Info card (Guest Info) `[adapted]`
-Practical notes for special guests and guests of honor. Section `#guest-info`, nav label "Guest Info".
+### 5.12 Info card (Honored Guests) `[adapted]`
+Practical notes for special guests and guests of honor. Section `#honored-guests`, nav label "Honored Guests".
 
-**Structure:** `section.section#guest-info` > `.container` > `.section-head` (eyebrow "For Our Honored Guests", h2 "Good to *Know*", `.section-head__intro` marked `<!-- [COPY] -->`) + `ul.card-grid` > `li.info-card` × 6.
+**Structure:** `section.section#honored-guests` > `.container` > `.section-head` (eyebrow "For Our Teachers, Administrators & Special Guests", h2 "Good to *Know*", `.section-head__intro` marked `<!-- [COPY] -->`) + `ul.card-grid` > `li.info-card` × 6.
 
 **Card:** `li.info-card` > `svg.icon` + `h3.micro-label.info-card__label` + `p.value.info-card__value` + optional `p.info-card__detail` or `a.link-arrow.info-card__action`.
 - Container: `--color-surface`, 1px `--color-border`, `--radius-sm`, padding 24px (32px from 641px), flex column, content top-aligned. No dates, images or hover state; the cards aren't links.
@@ -487,12 +502,52 @@ Practical notes for special guests and guests of honor. Section `#guest-info`, n
 - Decorative: `aria-hidden="true"` and `focusable="false"`. A visible label always says what the icon means.
 - Current set: clock, chair, car, route, shirt, message bubble.
 
+### 5.13 Checkbox `[adapted]`
+A single required agreement (Register consent). Built like the radio pills, but square.
+
+**Markup:** `.field` > `label.check` > `input.check__input[type=checkbox]` + `span.check__box` + `span.check__text`, then `p.field__error`.
+
+- **Real checkbox:** the native input covers the whole row at opacity 0, so tapping the text toggles it, and keyboard and screen readers use the native control.
+- **Text:** 14px / 1.7, muted. `--space-3` gap after the box.
+- **Box:** `--choice-indicator` (16px) square, `--color-bg` well, 1px `--color-border-strong`, `--radius-xs`, centered on the first line of text.
+- **Checked:** gold fill and border, with an ink checkmark (a rotated L drawn with `--check-stroke` borders) that scales in.
+- **Hover:** box border muted. **Focus:** the gold ring goes on the box (`:has(:focus-visible)`). **Invalid:** box border `--color-error`.
+
+### 5.14 Cross-link `[adapted]`
+Points people to the other form, so alumni and guests land in the right place. `p.cross-link` > muted text + `a` (+ `span.btn__arrow`).
+
+- Sentence: sans 14px / 1.7, `--color-text-muted`, balanced wrapping.
+- Link: medium weight, gold, `nowrap` so the arrow stays with its words. Underlined (1px `--color-border-gold`, offset `--space-1`), because gold alone doesn't contrast enough with muted text (WCAG 1.4.1). Hover: paper text, solid underline, arrow slides `--arrow-shift`.
+- Used under the hero button (`.hero__cross-link`, `--space-4` above) and under the RSVP and Register intros (`.section-head__link`, `--space-5` above).
+- Copy: Register → RSVP "Received a guest invitation? *RSVP here →*"; RSVP → Register "Are you an MNHS alumnus or alumna? *Register here →*"; hero "Invited guest? *RSVP here →*".
+
+### 5.15 Register page (alumni) `[adapted]`
+For MNHS alumni registering for the homecoming. Same layout and components as the RSVP page (§5.11); only the fields and copy differ.
+
+**Structure:** header (Alumni Registration pill current) → `section.form-page` > `.container` > centered `.section-head` + `.form-panel` → footer.
+
+- **Intro:** eyebrow "Alumni Kumustahay · December 30, 2026", h1 "Alumni *Registration*", muted line "Calling all MNHS alumni! Register below so we can welcome you home and keep in touch.", then the cross-link to RSVP (§5.14).
+- **Form** (one column, field groups from §5.9):
+  - *About You:* Full Name (text, required, max 100) → Batch (select, required; "Select your batch" placeholder, then "2025–2026" … "1992–1993", then "Earlier than 1992–1993").
+  - *Contact:* Present Address (textarea, 2 rows, required, max 200, hint "Barangay, Town/City, Province") → Contact Number (`tel`, required, hint "e.g. 0917 123 4567").
+  - *Work:* Occupation (required, max 100) → Affiliation / Company (optional, max 100).
+  - *Attendance:* "Will you be attending on December 30?" stacked radio pills "Yes, I'll be there" / "Sorry, I can't make it", with a choice note: gold "Attending alumni will be included in the raffle draw." for Yes, muted "No worries. Your details help us keep our alumni community connected." for No.
+  - *Consent:* checkbox (§5.13), required.
+  - Hidden: `formType=alumni`, plus the same honeypot as RSVP. Submit: "Register →".
+- **Messages** (`.form-message`, same style as RSVP, first name only):
+  - Attending: "Kumusta, *[First name]*!" / "You're all set for Alumni Kumustahay, and your name is in the raffle draw. Good luck!"
+  - Not attending: "Thanks, *[First name]*!" / "We'll miss you this time, but you're now part of our alumni records. Next reunion, okay?"
+  - Closed: "Registration is now *closed*." / "We'll see you on December 30!"
+- **Constants** (top of `js/register.js`): `REGISTRATION_ENDPOINT` (the shared `FORMS_ENDPOINT` from `js/config.js`; the script routes `formType: alumni` to the Preregistration tab), `REGISTRATION_DEADLINE` (`2026-12-30T23:59:59+08:00`), and `BATCH_LATEST_YEAR` / `BATCH_EARLIEST_YEAR` (2026 / 1992), which generate the batch list. The deadline and batch range are repeated in `apps-script/Code.gs`, which re-validates every field.
+- **Contact number:** spaces and dashes are ignored; it must be `09XXXXXXXXX` or `+639XXXXXXXXX`, and is sent as `09XXXXXXXXX`.
+- **Request:** same as RSVP (simple `fetch` POST, `URLSearchParams` body). A `closed` reply shows the closed message; anything else that isn't `{ ok: true }` (including `invalid`) shows the form alert. Fields: `formType`, `fullName`, `batch`, `address`, `contactNumber`, `occupation`, `company`, `attending` (Yes/No), `consent` (Yes), `website`. Text fields are trimmed.
+
 ---
 
 ## 6. Decisions
 
 1. **Breakpoints in media queries.** Literal values with a comment naming the token are approved everywhere (§3, CLAUDE.md rule 2).
-2. **Hero layout.** Centered stack: eyebrow, preamble, h1, slogan, event details (When / Where label-value blocks), compact countdown, RSVP button. No bottom rail (§5.2).
+2. **Hero layout.** Centered stack: eyebrow, preamble, h1, slogan, event details (When / Where label-value blocks), compact countdown, Register button, RSVP cross-link. No bottom rail (§5.2).
 3. **Hero copy and accent word.** Eyebrow "60th Anniversary Grand Homecoming", preamble "You are cordially invited to", heading "Alumni *Kumustahay*" (accent word **Kumustahay**), slogan "Then & Now, Still One MNHS".
 4. **Program times.** Gold serif italic, tabular figures (§5.7).
 5. **Countdown size.** The hero uses the compact countdown at `clamp(32px, 4vw, 48px)`. The boxed size (`clamp(48px, 8vw, 96px)`) stays an estimate, since the boxed variant isn't used on the homepage.
@@ -501,8 +556,11 @@ Practical notes for special guests and guests of honor. Section `#guest-info`, n
 7. **Inter italic 400** is loaded, so `<em>` in body text renders as true italic.
 8. **Snapped to the token scale.** Where the inspo's raw values fell between tokens, we use the nearest existing token: value text 28px on desktop, card padding 24px on mobile, and the button and gap sizes in §5.4–5.7. The specs above already reflect this.
 9. **Countdown "ended" line.** It uses `--fs-countdown-compact` instead of a separate 40px size, so it takes up the same height as the numerals it replaces. Tracking: `--ls-countdown-ended` (0.08em).
-10. **Countdown lives in the hero.** There is no separate countdown section. Homepage order: Hero (with countdown) → Program → Guest Info → Footer.
+10. **Countdown lives in the hero.** There is no separate countdown section. Homepage order: Hero (with countdown) → Program → Honored Guests → Footer.
 11. **Hero legibility.** Center scrim at .70 with an `80% 70%` ellipse, `--shadow-text` on the whole hero stack, and muted (not subtle) small labels and slogan. Measured median contrast is at least 4.8:1 for every small line at 1440×900, 1366×768 and 390px.
 12. **Program timeline replaces the panel.** The old program panel (one surface card per day) is retired. §5.7 is now a two-column aside + timeline with a date lockup. Section `#program`, nav label "Program". New tokens: `--rule-accent-w`, `--rule-accent-h`, `--timeline-dot`, `--timeline-dot-ring`, `--fs-date-lockup`, `--lockup-slash-h`, `--lockup-slash-angle`, `--program-sticky-top`, `--bp-tall`.
 13. **RSVP page and forms.** Built `rsvp.html` (§5.11) with form fields (§5.9) and radio pills (§5.10), plus the footer (§5.8) on both pages. The current-page RSVP pill is outlined gold (§5.1). New tokens: `--color-error`, `--color-primary-tint`, `--panel-max`, `--field-height`, `--choice-indicator`.
 14. **Guest Info replaces Announcements.** The homepage audience is special guests and guests of honor, so `#announcements` became `#guest-info` (nav "Guest Info") with six info cards (§5.12). The announcement card (§5.6) is kept but unused. New tokens: `--icon-size` (24px), `--icon-stroke` (1.5).
+15. **Alumni Registration page.** Built `register.html` (§5.15) for alumni, kept separate from the guest RSVP ("Register" for alumni, "RSVP" for guests). Added the select, textarea, optional marker, choice note and field groups (§5.9), stacked radio pills (§5.10), checkbox (§5.13) and cross-link (§5.14). The nav gets an Alumni Registration ghost pill (§5.1), the hero a Register link (§5.2), the footer a link (§5.8). `.rsvp`, `.rsvp-panel`, `.rsvp-message` were renamed `.form-page`, `.form-panel`, `.form-message` so both pages share them. New token: `--check-stroke` (2px).
+16. **Register is the primary CTA.** Most visitors are alumni, so the styles swap: Register (label shortened from "Alumni Registration") is the gold pill in the nav and drawer, the hero button and the Program button; RSVP is the ghost pill and the hero cross-link (§5.1, §5.2, §5.7, §5.14). On mobile only Register stays in the bar. The drawer pills now sit directly under the links after a hairline instead of being pinned to the bottom. The footer lists Alumni Registration before RSVP. No new tokens or classes.
+17. **Guest Info renamed Honored Guests.** So alumni don't mistake it for their section: nav label "Honored Guests" (bar, drawer, footer), section `#honored-guests`, eyebrow "For Our Teachers, Administrators & Special Guests". Heading "Good to *Know*" and the six cards are unchanged (§5.12).

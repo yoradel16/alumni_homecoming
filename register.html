@@ -94,6 +94,9 @@
           <form class="form" novalidate data-register-form>
             <input type="hidden" name="formType" value="alumni">
 
+            <!-- Shown by js/register.js after a registration from this browser (localStorage). A hint only; never blocks the form. -->
+            <p class="form__device-note" hidden data-register-device-note>You’ve already registered on this device. Registering someone else? Go ahead below.</p>
+
             <!-- ------------------------------------------------ About You -->
             <div class="form__group" role="group" aria-labelledby="register-group-about">
               <h2 class="micro-label form__group-title" id="register-group-about">About You</h2>

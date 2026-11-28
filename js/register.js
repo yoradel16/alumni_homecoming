@@ -27,6 +27,16 @@
   const BATCH_LATEST_YEAR = 2026;   // end year of the newest batch
   const BATCH_EARLIEST_YEAR = 1992; // start year of the oldest listed batch
 
+  /* CONTACT PERSON: named in the "already registered" message, linked to
+     CONTACT_LINK (opens in a new tab). Same person as the "Questions?" card
+     on the homepage. */
+  const CONTACT_PERSON = 'Ma’am Divine Albos';
+  const CONTACT_LINK = 'https://www.facebook.com/dee.albos';
+
+  /* DEVICE FLAG: localStorage key set after a confirmed registration. It only
+     shows a soft note on later visits; it never hides or blocks the form. */
+  const DEVICE_FLAG_KEY = 'mnhs-alumni-registered';
+
   const ERRORS = {
     fullName: 'Please enter your full name.',
     batch: 'Please select your batch.',
@@ -60,6 +70,7 @@
   const submitArrow = form.querySelector('[data-register-submit-arrow]');
   const submitSpinner = form.querySelector('[data-register-submit-spinner]');
   const defaultLabel = submitLabel.textContent;
+  const deviceNote = form.querySelector('[data-register-device-note]');
 
   const attendingValue = () => {
     const checked = radios.find((radio) => radio.checked);
@@ -128,6 +139,41 @@
     }
   }
 
+  // Person or contact number already registered (server reply "duplicate")
+  function showDuplicate() {
+    const link = el('a', '', CONTACT_PERSON);
+    link.href = CONTACT_LINK;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    // Same new-tab cue as the homepage links, for screen readers
+    link.append(el('span', 'visually-hidden', ' (opens in a new tab)'));
+
+    const text = el('p', 'form-message__text', 'Our records show this person or contact number is already registered. Each alumnus or alumna can register only once. If you think this is a mistake, please message ');
+    text.append(link, '.');
+
+    showMessage(title('You’re already ', 'registered', '!'), [text], true);
+  }
+
+  /* ------------------------------------------------------------------------
+     Device flag. localStorage can throw (private mode, storage disabled),
+     so both reads and writes are wrapped; failing quietly is fine here.
+     ------------------------------------------------------------------------ */
+  function rememberDevice() {
+    try {
+      localStorage.setItem(DEVICE_FLAG_KEY, '1');
+    } catch (error) {
+      /* not saved; the note just won't appear next time */
+    }
+  }
+
+  function deviceRegistered() {
+    try {
+      return localStorage.getItem(DEVICE_FLAG_KEY) === '1';
+    } catch (error) {
+      return false;
+    }
+  }
+
   /* ------------------------------------------------------------------------
      Deadline: checked on every page load, so a cached page still closes.
      ------------------------------------------------------------------------ */
@@ -135,6 +181,9 @@
     showClosed(false);
     return;
   }
+
+  // Soft hint only: the form stays fully usable
+  if (deviceRegistered()) deviceNote.hidden = false;
 
   /* ------------------------------------------------------------------------
      Batch list: "2025–2026" … "1992–1993", then "Earlier than 1992–1993".
@@ -341,16 +390,21 @@
         showClosed(true);
         return;
       }
+      if (result && result.ok === false && result.error === 'duplicate') {
+        showDuplicate();
+        return;
+      }
       if (!result || result.ok !== true) {
         throw new Error((result && result.error) || 'The registration endpoint did not confirm.');
       }
+      rememberDevice();
       showThanks(data);
     } catch (error) {
       console.warn('Registration failed:', error);
       setSending(false);
       showSubmitError();
     } finally {
-      // Success and "closed" replace the form, but restore the button anyway
+      // Success, "closed" and "duplicate" replace the form, but restore the button anyway
       if (sending) setSending(false);
     }
   });

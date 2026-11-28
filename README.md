@@ -22,11 +22,13 @@ You need a Google account and about 10 minutes.
   |---|---|---|---|---|
   | Timestamp | Full Name | Attending | Companions | Total Headcount |
 
-- [ ] The **`Preregistration`** tab is created automatically with its header row the first time an alumnus registers (or when you run `testAlumniSubmission`, step 3). To create it yourself instead, add a tab named exactly `Preregistration` with this header row from A1 to J1, and format column E as **Format → Number → Plain text**:
+- [ ] The **`Preregistration`** tab is created automatically with its header row the first time an alumnus registers (or when you run `testAlumniSubmission`, step 3). To create it yourself instead, add a tab named exactly `Preregistration` with this header row from A1 to K1, and format column E as **Format → Number → Plain text**:
 
-  | A | B | C | D | E | F | G | H | I | J |
-  |---|---|---|---|---|---|---|---|---|---|
-  | Timestamp | Full Name | Batch | Present Address | Contact Number | Occupation | Affiliation / Company | Attending | Raffle Eligible | Consent |
+  | A | B | C | D | E | F | G | H | I | J | K |
+  |---|---|---|---|---|---|---|---|---|---|---|
+  | Timestamp | Full Name | Batch | Present Address | Contact Number | Occupation | Affiliation / Company | Attending | Raffle Eligible | Consent | Review Note |
+
+  A tab made before **Review Note** existed (A–J only) gets the K1 header added automatically on the next registration.
 
 - [ ] Optional: **View → Freeze → 1 row** on `RSVPs`. The total number of guests is `=SUM(E2:E)`; put it in a cell outside columns A–E, such as G1.
 
@@ -87,6 +89,13 @@ Saving the script doesn't update the live web app, and a **New deployment** gets
 - **Batch list:** `BATCH_LATEST_YEAR` and `BATCH_EARLIEST_YEAR` are set in both `js/register.js` and `Code.gs`. The script only accepts the exact options the website shows, so change both together.
 - **Validation:** the script re-checks every field, because the web app URL is public. Invalid guest RSVPs get a specific error code (listed at the top of `Code.gs`); invalid registrations and unknown `formType`s get `invalid`. The website shows its general "Something went wrong" message for these.
 - **Contact numbers** arrive as `09XXXXXXXXX` and are stored as plain text, so the leading 0 is kept.
+- **One registration per person** (entries feed the raffle). Before saving, the script compares the new registration with every row in Preregistration:
+  - **Same contact number** → `duplicate`, nothing saved. Numbers are compared by their last 10 digits, so `09171234567`, `'09171234567`, `9171234567` (stored as a number) and `+639171234567` all match. Shared numbers get no exception.
+  - **Same name and batch** → `duplicate`, nothing saved. Names are compared lowercase, trimmed, with repeated spaces collapsed and periods and commas removed, so `Juan Dela Cruz` matches `  juan  dela cruz.`.
+  - **Same name, different batch** → saved, with "Possible duplicate: same name, different batch" in **Review Note** (column K) for you to check.
+
+  On `duplicate`, the website shows "You're already registered!" with a link to Ma'am Divine Albos. To let someone register again (for example, to correct their details), delete or edit their row first. To test the rules, run **`testDuplicateCheck`**: it logs PASS/FAIL for each case and deletes every row it adds (fake numbers `0999000000X`, names starting "Test Duplicate Check").
+- **"Already registered on this device":** after a successful registration, the website remembers it in the browser (`localStorage`) and shows a small note on later visits. It's only a hint: it never blocks the form, so someone can register a family member from the same phone.
 - **Formulas:** any value starting with `=`, `+`, `-` or `@` is stored as plain text, never run as a formula.
 - **Spam:** the hidden "website" field is a honeypot. If a bot fills it in, the script answers `{ ok: true }` and writes nothing.
 - **Errors:** failed runs are listed in the Apps Script editor under **Executions** (left sidebar).

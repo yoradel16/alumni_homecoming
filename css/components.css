@@ -1649,6 +1649,17 @@
   color: var(--color-error);
 }
 
+/* Soft "already registered on this device" hint, first in the form
+   (register.html). Muted and informational; the hairline sets it apart
+   from the first field group. */
+.form__device-note {
+  padding-bottom: var(--space-4);
+  border-bottom: var(--border-hairline) solid var(--color-border);
+  font-size: var(--fs-md);
+  line-height: var(--lh-relaxed);
+  color: var(--color-text-muted);
+}
+
 /* Form-level error, above the submit button */
 .form__alert {
   padding: var(--space-3) var(--space-4);

@@ -20,6 +20,8 @@
  * Error codes:
  *   "closed"              received after that form's deadline
  *   "invalid"             unknown formType, or invalid alumni fields
+ *   "duplicate"           alumni already registered: same contact number, or
+ *                         same name + batch (one registration per person)
  *   "invalid_name"        guest name missing, or longer than 100 characters
  *   "invalid_attending"   guest attending isn't exactly "Yes" or "No"
  *   "invalid_companions"  guest companions isn't a whole number from 0 to 5
@@ -48,8 +50,11 @@ var BATCH_EARLIEST_YEAR = 1992;
 var ALUMNI_HEADERS = [
   'Timestamp', 'Full Name', 'Batch', 'Present Address', 'Contact Number',
   'Occupation', 'Affiliation / Company', 'Attending', 'Raffle Eligible', 'Consent',
+  'Review Note',
 ];
+var ALUMNI_NAME_COLUMN = 2;
 var ALUMNI_CONTACT_COLUMN = 5; // Contact Number, stored as plain text
+var REVIEW_NOTE = 'Possible duplicate: same name, different batch';
 
 /** Limits. */
 var MAX_NAME_LENGTH = 100;
@@ -206,10 +211,17 @@ function validateAlumni(params) {
   };
 }
 
-/** Row: see ALUMNI_HEADERS. */
+/** Row: see ALUMNI_HEADERS. One registration per person (see findDuplicate). */
 function saveAlumni(data) {
   return withLock(function () {
     var sheet = getOrCreateAlumniSheet();
+
+    // Under the lock, so two identical submissions can't both pass
+    var match = findDuplicate(sheet, data);
+    if (match === 'duplicate') {
+      return jsonResponse({ ok: false, error: 'duplicate' });
+    }
+
     var row = sheet.getLastRow() + 1;
     var values = [
       timestamp(),
@@ -222,6 +234,7 @@ function saveAlumni(data) {
       data.attending,
       data.attending === 'Yes' ? 'Yes' : 'No', // Raffle Eligible
       data.consent,
+      match === 'review' ? REVIEW_NOTE : '',
     ].map(function (value, i) { return i === 0 ? value : safeText(value); });
 
     // Plain text, so the leading 0 is kept
@@ -230,11 +243,54 @@ function saveAlumni(data) {
   });
 }
 
+/**
+ * Compares against every saved row (one read of columns B–E):
+ *   same contact number, or same name + batch → "duplicate" (not saved)
+ *   same name, different batch               → "review" (saved, flagged)
+ *   otherwise                                → ""
+ */
+function findDuplicate(sheet, data) {
+  var lastRow = sheet.getLastRow();
+  if (lastRow < 2) return '';
+
+  var width = ALUMNI_CONTACT_COLUMN - ALUMNI_NAME_COLUMN + 1;
+  var rows = sheet.getRange(2, ALUMNI_NAME_COLUMN, lastRow - 1, width).getValues();
+  var contact = contactKey(data.contactNumber);
+  var name = normalizeName(data.fullName);
+  var batch = data.batch;
+  var result = '';
+
+  for (var i = 0; i < rows.length; i++) {
+    var sameName = normalizeName(rows[i][0]) === name;
+    if (contactKey(rows[i][width - 1]) === contact) return 'duplicate';
+    if (sameName && String(rows[i][1]).trim() === batch) return 'duplicate';
+    if (sameName) result = 'review'; // keep scanning: a later row may be a full match
+  }
+  return result;
+}
+
+/** Last 10 digits: 09171234567, '09171234567, 9171234567, +639171234567 → 9171234567. */
+function contactKey(value) {
+  var digits = String(value).replace(/\D/g, '');
+  return digits.length >= 10 ? digits.slice(-10) : '';
+}
+
+/** "  Juan  Dela Cruz, Jr. " → "juan dela cruz jr" */
+function normalizeName(value) {
+  return String(value).replace(/^'/, '').toLowerCase()
+    .replace(/[.,]/g, '').replace(/\s+/g, ' ').trim();
+}
+
 /** The Preregistration tab, created with its header row if missing. */
 function getOrCreateAlumniSheet() {
   var spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
   var sheet = spreadsheet.getSheetByName(ALUMNI_SHEET_NAME);
-  if (sheet) return sheet;
+  if (sheet) {
+    // Tabs made before Review Note existed: add its header once
+    var last = sheet.getRange(1, ALUMNI_HEADERS.length);
+    if (last.getValue() === '') last.setValue(ALUMNI_HEADERS[ALUMNI_HEADERS.length - 1]);
+    return sheet;
+  }
 
   sheet = spreadsheet.insertSheet(ALUMNI_SHEET_NAME);
   sheet.getRange(1, 1, 1, ALUMNI_HEADERS.length).setValues([ALUMNI_HEADERS]);
@@ -248,14 +304,18 @@ function getOrCreateAlumniSheet() {
    Helpers
    -------------------------------------------------------------------------- */
 
-/** Runs a write under the script lock; answers busy / ok. */
+/**
+ * Runs a write under the script lock; answers busy / ok. If write returns
+ * a response (e.g. duplicate), that is sent instead and nothing is saved.
+ */
 function withLock(write) {
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(LOCK_TIMEOUT_MS)) {
     return jsonResponse({ ok: false, error: 'busy' });
   }
   try {
-    write();
+    var refused = write();
+    if (refused) return refused;
     SpreadsheetApp.flush();
     return jsonResponse({ ok: true });
   } finally {
@@ -300,8 +360,9 @@ function jsonResponse(obj) {
 
 
 /* --------------------------------------------------------------------------
-   Manual tests: pick one in the toolbar, then Run. Each adds a row named
-   "TEST: delete me"; delete it afterwards.
+   Manual tests: pick one in the toolbar, then Run. testSubmission and
+   testAlumniSubmission each add a "TEST: delete me" row; delete it after.
+   testDuplicateCheck cleans up after itself.
    -------------------------------------------------------------------------- */
 function testSubmission() {
   var response = doPost({
@@ -319,4 +380,83 @@ function testAlumniSubmission() {
     },
   });
   console.log(response.getContent()); // expect {"ok":true}
+}
+
+/**
+ * Checks both duplicate rules against the real Preregistration tab, using
+ * fake numbers 0999000000X and names starting "Test Duplicate Check".
+ * Removes every row it adds, even if a step fails. See the log for results.
+ */
+function testDuplicateCheck() {
+  var NAME = 'Test Duplicate Check';
+  var failures = 0;
+  var check = function (label, ok) {
+    if (!ok) failures++;
+    console.log((ok ? 'PASS ' : 'FAIL ') + label);
+  };
+  var post = function (fields) {
+    var params = {
+      formType: 'alumni', batch: '2005–2006', address: 'Test', occupation: 'Test',
+      company: '', attending: 'Yes', consent: 'Yes', website: '',
+    };
+    for (var key in fields) params[key] = fields[key];
+    return JSON.parse(doPost({ parameter: params }).getContent());
+  };
+
+  // Helpers alone (no writes)
+  ['09171234567', "'09171234567", 9171234567, '+639171234567', '0917 123 4567'].forEach(function (v) {
+    check('contactKey(' + JSON.stringify(v) + ') = 9171234567', contactKey(v) === '9171234567');
+  });
+  ['  test   DUPLICATE  check. ', 'Test Duplicate, Check', 'TEST DUPLICATE CHECK'].forEach(function (v) {
+    check('normalizeName(' + JSON.stringify(v) + ') = "test duplicate check"', normalizeName(v) === 'test duplicate check');
+  });
+
+  var sheet = getOrCreateAlumniSheet();
+  removeTestRows(sheet, NAME); // leftovers from an interrupted run
+  try {
+    check('first registration saved',
+      post({ fullName: NAME, contactNumber: '09990000001' }).ok === true);
+    check('same number, other name and batch → duplicate',
+      post({ fullName: NAME + ' Other', batch: '2010–2011', contactNumber: '09990000001' }).error === 'duplicate');
+    check('same name (other case, spacing, period), same batch → duplicate',
+      post({ fullName: '  test   DUPLICATE  check. ', contactNumber: '09990000002' }).error === 'duplicate');
+    check('same name, different batch → saved',
+      post({ fullName: 'Test Duplicate, Check', batch: '2010–2011', contactNumber: '09990000003' }).ok === true);
+    var last = sheet.getRange(sheet.getLastRow(), 1, 1, ALUMNI_HEADERS.length).getValues()[0];
+    check('…with Review Note', last[ALUMNI_HEADERS.length - 1] === REVIEW_NOTE);
+
+    // Numbers stored in other forms, typed straight into the tab
+    var stored = { '09990000004': "'09990000004", '09990000005': 9990000005, '09990000006': "'+639990000006" };
+    Object.keys(stored).forEach(function (number, i) {
+      var row = sheet.getLastRow() + 1;
+      sheet.getRange(row, ALUMNI_NAME_COLUMN, 1, 2).setValues([[NAME + ' Stored ' + i, '2015–2016']]);
+      var cell = sheet.getRange(row, ALUMNI_CONTACT_COLUMN);
+      if (typeof stored[number] === 'number') cell.setNumberFormat('0');
+      cell.setValue(stored[number]);
+      check('stored as ' + JSON.stringify(stored[number]) + ' → duplicate',
+        post({ fullName: NAME + ' Probe ' + i, batch: '2020–2021', contactNumber: number }).error === 'duplicate');
+    });
+  } finally {
+    console.log('Removed ' + removeTestRows(sheet, NAME) + ' test rows.');
+    console.log(failures ? failures + ' FAILED' : 'All passed');
+  }
+}
+
+/** Deletes rows named "Test Duplicate Check…" with a 0999000000X number. */
+function removeTestRows(sheet, name) {
+  var lastRow = sheet.getLastRow();
+  if (lastRow < 2) return 0;
+  var width = ALUMNI_CONTACT_COLUMN - ALUMNI_NAME_COLUMN + 1;
+  var rows = sheet.getRange(2, ALUMNI_NAME_COLUMN, lastRow - 1, width).getValues();
+  var prefix = normalizeName(name);
+  var removed = 0;
+  for (var i = rows.length - 1; i >= 0; i--) { // bottom up, so row numbers stay valid
+    var isTest = normalizeName(rows[i][0]).indexOf(prefix) === 0 &&
+      /^999000000\d$/.test(contactKey(rows[i][width - 1]));
+    if (isTest) {
+      sheet.deleteRow(i + 2);
+      removed++;
+    }
+  }
+  return removed;
 }
